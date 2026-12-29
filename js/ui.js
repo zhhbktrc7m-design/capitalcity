@@ -150,7 +150,7 @@ async function send(text) {
   const asked = bubble('me', `<p>${esc(text)}</p>`, 'now'), out = bubble('npc', '<span class="dots" aria-label="Thinking"><i></i><i></i><i></i></span>', 'now'); toEnd(); play('tap');
   me.ctl = new AbortController(); $('#send').innerHTML = ICON.stop; $('#send').setAttribute('aria-label', 'Stop'); game.mentor('think'); speak(false, c.rep.look);
   let soFar = '', here = () => talk === me;
-  const slow = setTimeout(() => { if (here() && !soFar && me.ctl) { out.insertAdjacentHTML('beforeend', `<p class="quiet">${esc(first(c))} is getting ready. The first answer can take up to half a minute, then it's quicker.</p>`); toEnd(); } }, 5000);
+  const slow = setTimeout(() => { if (here() && !soFar && me.ctl) { out.insertAdjacentHTML('beforeend', `<p class="quiet">${esc(first(c))} is ${ai.warm ? "getting ready. The first answer can take up to half a minute, then it's quicker." : 'still thinking. Hang on a moment.'}</p>`); toEnd(); } }, 5000);
   try {
     const answer = await ask(c, [...log, { role: 'user', content: text }], t => { if (!here()) return; if (!soFar) { game.mentor('talk'); speak(true, c.rep.look); } soFar = t; const l = $('#log'), stick = l.scrollHeight - l.scrollTop - l.clientHeight < 90; out.innerHTML = rich(t); if (stick) toEnd(); }, me.ctl.signal) ?? soFar;
     if (answer) { log.push({ role: 'user', content: text }, { role: 'assistant', content: answer }); if (log.length > 60) log.splice(0, log.length - 60); save(); if (here()) { out.innerHTML = rich(answer); $('#past').hidden = false; } }

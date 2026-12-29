@@ -33,8 +33,22 @@ const FRIENDLY = {
 };
 export class AiError extends Error { constructor(message, code) { super(message); this.code = code; } }
 
-// history: [{role, content}] ending with the student's message. onText receives the whole answer so far.
+// Online, an answer normally starts within a second or two. If nothing has arrived after 8 seconds, ask once more.
 export async function ask(career, history, onText, signal) {
+  if (!SERVER) return askOnce(career, history, onText, signal);
+  const first = new AbortController(), stop = () => first.abort();
+  let started = false, late = false;
+  signal?.addEventListener('abort', stop);
+  const timer = setTimeout(() => { if (!started) { late = true; stop(); } }, 8000);
+  try {
+    const answer = await askOnce(career, history, t => { started = true; onText(t); }, first.signal);
+    if (!late || signal?.aborted) return answer;
+  } finally { clearTimeout(timer); signal?.removeEventListener('abort', stop); }
+  return askOnce(career, history, onText, signal);
+}
+
+// history: [{role, content}] ending with the student's message. onText receives the whole answer so far.
+async function askOnce(career, history, onText, signal) {
   const { crisis, crisisReply, personal, personalReply } = await safety(), question = history.at(-1).content;
   if (new RegExp(crisis, 'i').test(question)) throw new AiError(crisisReply, 'care');
   if (personal.some(p => new RegExp(p).test(question))) throw new AiError(personalReply, 'private');
