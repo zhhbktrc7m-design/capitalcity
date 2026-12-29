@@ -1,0 +1,11 @@
+{
+  "crisis": "\\b(kill(ing)? my ?self|suicid\\w*|end(ing)? my (own )?life|(want|wanna|going) (to )?die\\b|do(n['’]?t| not) (want to|wanna) (be alive|live|be here anymore)|self[- ]?harm\\w*|hurt(ing)? myself|cut(ting)? myself|better off dead|(am|i['’]?m|being|getting|been) (abused|molested|raped)|(hits|beats|abuses|molests) me)\\b",
+  "crisisReply": "Let's put the game to one side. What you wrote sounds serious, and you deserve help from a real person. Please tell an adult you trust now: a parent, teacher, school counsellor or doctor. In the US you can call or text 988 at any time, free. If you or someone else is in danger right now, call 911 or your local emergency number. Outside the US, findahelpline.com lists free helplines. This message was not sent to the AI.",
+  "personal": [
+    "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+",
+    "(^|[^\\d$])(\\+?\\d{1,2}[ .-]?)?(\\(\\d{3}\\) ?|\\d{3}[ .-])\\d{3}[ .-]\\d{4}\\b",
+    "\\b\\d{3}-\\d{2}-\\d{4}\\b",
+    "\\b\\d{1,5} (?!Wall )([A-Z][a-z]+ ){1,3}(Street|St|Avenue|Ave|Road|Rd|Lane|Ln|Drive|Dr|Court|Ct|Boulevard|Blvd)\\b"
+  ],
+  "personalReply": "That looks like it has contact details in it, so it wasn't sent. Take out any email, phone number or address and ask again."
+}
