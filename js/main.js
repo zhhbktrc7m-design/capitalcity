@@ -25,6 +25,9 @@ function size() {
   VW = cv.width = Math.ceil(w / S); VH = cv.height = Math.ceil(h / S); cv.style.width = VW * S / d + 'px'; cv.style.height = VH * S / d + 'px'; light = sheet(VW, VH); g.imageSmoothingEnabled = false;
 }
 addEventListener('resize', () => { size(); aimCamera(true); });
+// A phone's keyboard can leave the page pushed up after it closes, so touches miss. Put it back.
+const settle = () => { scrollTo(0, 0); document.documentElement.scrollTop = document.body.scrollTop = 0; };
+addEventListener('focusout', () => setTimeout(() => { if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) settle(); }, 60));
 
 // --- worlds -----------------------------------------------------------------
 function setWorld(w, at) { world = w; Object.assign(player, { x: at.x, y: at.y, moving: false }); near = goal = null; route = []; keys.clear(); held = false; aimCamera(true); }
@@ -39,7 +42,7 @@ const leave = () => fade('', '', () => { play('door'); const d = town.doors[wher
 
 const game = {
   previewHero(h) { const old = player; player = createCharacter(heroLook(h)); if (old) Object.assign(player, { x: old.x, y: old.y, dir: old.dir }); },
-  start() { mode = 'walk'; document.body.classList.add('playing'); cv.focus({ preventScroll: true }); if (!state.welcomed) { state.welcomed = true; save(); ui.toast(matchMedia('(hover:none)').matches ? 'Tap a building to walk to its door' : 'Walk with the arrow keys. Press E at a door'); } },
+  start() { document.activeElement?.blur?.(); settle(); setTimeout(settle, 400); mode = 'walk'; document.body.classList.add('playing'); cv.focus({ preventScroll: true }); if (!state.welcomed) { state.welcomed = true; save(); ui.toast(matchMedia('(hover:none)').matches ? 'Tap a building to walk to its door' : 'Walk with the arrow keys. Press E at a door'); } },
   editHero() { game.endTalk(); mode = 'title'; document.body.classList.remove('playing'); ui.title(); },
   // Walks there, the long way round if the player is indoors.
   async travel(id) { if (career(id)) warmUp(id);
