@@ -27,7 +27,7 @@ export function scatter(w) {
 }
 export const allFound = () => s.pennies.length === 12;
 export function pickUp(w, spot, end) {
-  w.spots.splice(w.spots.indexOf(spot), 1); if (!s.pennies.includes(spot.n)) s.pennies.push(spot.n); save(); play('right'); const [t, m] = FACTS[spot.n], left = 12 - s.pennies.length;
+  const at = w.spots.indexOf(spot); if (at < 0) return end(); w.spots.splice(at, 1); if (!s.pennies.includes(spot.n)) s.pennies.push(spot.n); save(); play('right'); const [t, m] = FACTS[spot.n], left = 12 - s.pennies.length;
   say({ name: t, sub: left ? `Lost penny ${s.pennies.length} of 12` : 'That was the last penny', color: '#c9743a', text: m + (left ? '' : ' The town cat has noticed you. It thinks you are lucky, and it is going to follow you around town.'), options: [{ label: left ? 'Pocket it' : 'Hello, cat', act: end }] });
 }
 export function jar() { panel(`<h2>Lost pennies</h2><p class="lead">${s.pennies.length} of 12 found. Six are in Capital City and six are in SandP City. Look for a small glint on the ground.</p>${s.pennies.map(n => `<h3>${esc(FACTS[n][0])}</h3><p>${esc(FACTS[n][1])}</p>`).join('')}<div class="row"><button class="go" data-do="close">Keep looking</button></div>`, { cls: 'card', color: '#c9743a' }); }

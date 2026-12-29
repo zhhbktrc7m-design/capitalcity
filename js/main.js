@@ -51,7 +51,7 @@ const game = {
   editHero() { game.endTalk(); mode = 'title'; document.body.classList.remove('playing'); ui.title(); },
   // Walks there, the long way round if the player is indoors.
   async travel(id) { if (career(id)) warmUp(id);
-    if (busy || mode === 'title') return; game.endTalk(); if (id === 'town') { if (world.id !== 'town') await leave(); return; } if (id === where) { const r = world.spots.find(s => s.kind === 'rep' || s.kind === 'host' || s.tab === 'trade'); if (r) go(r); return; }
+    if (busy || mode === 'title') return; game.endTalk(); if (id === 'town') { if (world.id !== 'town') await leave(); return; } if (id === where && id === 'city') return city.finder(); if (id === where) { const r = world.spots.find(s => s.kind === 'rep' || s.kind === 'host' || s.tab === 'trade'); if (r) go(r); return; }
     if (world.id !== 'town') await leave(); const door = world.spots.find(s => s.kind === 'door' && s.id === id); if (!door) return; if (calm) return enter(id); trip = door; go(door);
   },
   endTalk() { if (mode === 'talk') mode = 'walk'; if (talkTo) { talkTo.talking = talkTo.thinking = false; talkTo = null; } document.body.classList.remove('talking'); ui.closeBox(); cv.focus({ preventScroll: true }); },
@@ -64,7 +64,7 @@ function talk(who, open) {
   open();
 }
 function interact(s) {
-  if (busy) return; route = []; goal = null; trip = null; const c = career(where); if (s.kind !== 'door' && s.kind !== 'exit') play('open');
+  if (busy || mode !== 'walk' || ui.isOpen()) return; route = []; goal = null; trip = null; const c = career(where); if (s.kind !== 'door' && s.kind !== 'exit') play('open');
   if (s.kind === 'door') enter(s.id); else if (s.kind === 'exit') leave();
   else if (s.kind === 'rep') talk(world.rep, () => ui.openChat(c));
   else if (s.kind === 'host') talk(world.rep, () => ui.hostTalk(HOST));
@@ -174,7 +174,7 @@ function shine(cx, cy) {
   const a = ambient(hourOf(today())), dim = 1 - (a[0] + a[1] + a[2]) / 765; if (dim < .02) return; const q = light.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.fillStyle = `rgb(${a.map(Math.round)})`; q.fillRect(0, 0, VW, VH); q.globalCompositeOperation = 'lighter'; q.globalAlpha = Math.min(1, dim * 1.7);
   for (const l of world.lights) { if (l.rect) { const [x, y, w, h] = l.rect; if (x < cx + VW && x + w > cx && y < cy + VH && y + h > cy) { q.fillStyle = '#ffdca0'; q.fillRect(x - cx, y - cy, w, h); } } else if (Math.abs(l.x - cx - VW / 2) < VW / 2 + l.r && Math.abs(l.y - cy - VH / 2) < VH / 2 + l.r + 30) q.drawImage(halo(l.r, l.c), l.x - cx - l.r, l.y - cy - l.r + 10); }
   q.globalAlpha = 1; g.globalCompositeOperation = 'multiply'; g.drawImage(light, cx, cy); g.globalCompositeOperation = 'source-over';
-  if (dim > .35) for (let i = 0; i < 26; i++) { const x = (i * 173 % world.w) + Math.sin(time * .5 + i) * 18 | 0, y = (i * 97 % (44 * TILE)) + Math.cos(time * .4 + i * 2) * 12 | 0; if (Math.sin(time * 1.7 + i * 3) > 0) p(x, y, 1, 1, '#f4ff9c'); }
+  if (dim > .35) for (let i = 0; i < 26; i++) { const x = (i * 173 % world.w) + Math.sin(time * .5 + i) * 18 | 0, y = (i * 97 * (world.id === 'town' ? 1 : 5) % (world.id === 'town' ? 44 * TILE : world.h)) + Math.cos(time * .4 + i * 2) * 12 | 0; if (Math.sin(time * 1.7 + i * 3) > 0) p(x, y, 1, 1, '#f4ff9c'); }
 }
 
 // --- frame -----------------------------------------------------------------------------------
