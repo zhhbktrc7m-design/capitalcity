@@ -54,7 +54,7 @@ function next() { const q = queue.shift(); if (!q) { showing = false; return; } 
 export function title() {
   const h = state.hero, fresh = !h;
   $('#title').hidden = false;
-  $('#title').innerHTML = `<div class="logo"><h1><span>Capital</span> <span>City</span></h1><p>Explore seven finance careers, ask AI guides anything, and find out which one fits you.</p></div>
+  $('#title').innerHTML = `<div class="logo"><h1><span>Capital</span> <span>City</span></h1><p>Explore seven finance careers, ask AI guides anything, try paper trading with pretend money, and find out which career fits you.</p></div>
   <form class="maker"><h2>${fresh ? 'Who are you?' : 'Welcome back'}</h2><div class="look"><canvas id="hero-view" width="24" height="32" aria-hidden="true"></canvas><div>
   <label for="hero-name">Name</label><input id="hero-name" maxlength="16" autocomplete="off" placeholder="Nickname" value="${esc(h?.name ?? '')}">
   ${[['outfit', 'Outfit'], ['hair', 'Hair']].map(([k, n]) => `<fieldset class="pick"><legend>${n}</legend><button type="button" class="mini" data-turn="${k}" data-by="-1" aria-label="Previous ${n.toLowerCase()}">&lt;</button><output id="${k}-name" aria-live="polite"></output><button type="button" class="mini" data-turn="${k}" data-by="1" aria-label="Next ${n.toLowerCase()}">&gt;</button></fieldset>`).join('')}</div></div>
