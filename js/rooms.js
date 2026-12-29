@@ -1,7 +1,7 @@
 // Interiors: one room per career plus the Careers Hall. A room is a wall, a floor and a list of props.
 import { canvas, paint, outline, pen, dark, lite, mix, hash, textWidth } from './px.js';
 
-const W = 272, WALL = 46, FLOOR = 162, H = WALL + FLOOR, GAP = 22;
+const GAP = 22;
 const O = (w, h, fn) => outline(paint(w, h, fn));
 const wood = '#a86a40';
 const face = (p, x, y, w, h, c) => { p(x, y, w, h, c); p(x, y, w, 1, lite(c, .35)); p(x, y + h - 2, w, 2, dark(c, .35)); p(x + w - 1, y, 1, h, dark(c, .25)); };
@@ -35,6 +35,10 @@ const PROP = {
   coffee: () => O(26, 38, p => { face(p, 0, 16, 26, 22, '#7a5a78'); p(3, 20, 20, 14, '#664a66'); face(p, 4, 2, 18, 15, '#4a4a68'); p(7, 5, 5, 3, '#e8586b'); p(9, 11, 8, 6, '#1f1a33'); p(11, 13, 4, 4, '#fff'); }),
   printer: () => O(28, 28, p => { face(p, 0, 12, 28, 16, '#b9bfd4'); p(3, 16, 22, 8, '#a2a9c2'); face(p, 2, 4, 24, 10, '#dfe4f2'); p(6, 0, 16, 5, '#fff'); p(20, 8, 3, 2, '#5fd08a'); }),
   bed: () => O(60, 18, p => { face(p, 0, 9, 60, 9, '#9b6a44'); for (let i = 0; i < 14; i++) { p(2 + i * 4, 4 + i % 2 * 2, 4, 6, '#4c9155'); p(3 + i * 4, 2 + i % 2 * 2, 3, 3, ['#ff7f98', '#ffffff', '#ff9db0', '#ffd15c'][i % 4]); } }),
+  terminal: c => O(52, 38, p => { screen(p, 0, 0, 16, 13, '#7ef0cf'); screen(p, 18, 0, 16, 13, '#ffd15c', 'bars'); screen(p, 36, 0, 16, 13, '#7ef0ff'); for (const x of [7, 25, 43]) p(x, 13, 2, 3, '#2a2c48'); face(p, 0, 16, 52, 8, lite(c, .15)); face(p, 1, 23, 50, 15, c); p(8, 18, 14, 3, '#2a2c48'); p(28, 18, 10, 4, '#fffaf0'); p(43, 17, 4, 4, '#e8586b'); p(6, 27, 14, 8, dark(c, .16)); p(32, 27, 14, 8, dark(c, .16)); }),
+  post: () => O(54, 46, p => { face(p, 6, 0, 42, 22, '#2a2c48'); screen(p, 8, 2, 18, 17, '#7ef0cf', 'bars'); screen(p, 28, 2, 18, 17, '#ffd15c'); p(24, 20, 6, 6, '#4a4a68'); face(p, 0, 26, 54, 8, '#efe2cc'); face(p, 2, 33, 50, 13, '#8a6a3c'); for (let i = 5; i < 48; i += 12) { p(i, 36, 9, 7, '#6f5230'); } p(8, 27, 7, 4, '#fffaf0'); p(36, 28, 9, 3, '#fffaf0'); }),
+  bell: () => O(36, 34, p => { p(4, 4, 3, 30, '#8a6a3c'); p(29, 4, 3, 30, '#8a6a3c'); p(2, 2, 32, 4, '#a8844c'); p(17, 5, 2, 3, '#5a4a52'); p.disc(18, 14, 7, '#d9a441'); p(9, 14, 18, 6, '#d9a441'); p(7, 19, 22, 3, '#b07f2c'); p(12, 9, 2, 9, '#ffe39a'); p(16, 22, 4, 3, '#5a4a52'); p(2, 31, 32, 3, '#6f5230'); }),
+  bench3: () => O(40, 18, p => { face(p, 0, 3, 40, 7, '#7c2a3f'); p(3, 10, 4, 8, '#5a3a30'); p(33, 10, 4, 8, '#5a3a30'); }),
   kiosk: c => O(44, 46, p => { face(p, 0, 26, 44, 20, '#8f5b38'); p(4, 30, 36, 12, '#a86a40'); face(p, 3, 0, 38, 27, '#3a3050'); p(5, 2, 34, 22, '#fffaf0'); [[8, 14], [14, 9], [20, 17], [26, 6], [32, 12]].forEach(([x, h], i) => p(x, 22 - h, 4, h, c[i % c.length])); })
 };
 const DEPTH = { chair: 8, plant: 8, sofa: 12, shelf: 10, telescope: 12, rocket: 12, ropes: 6, lectern: 10, easel: 8, fireplace: 10, table: 18, forge: 12, server: 10, cabinet: 8 };
@@ -92,14 +96,22 @@ const ROOMS = {
     w: [['chart', 34, 9, '#7ef0ff', 'bell', 56], ['chart', 106, 9, '#ff9dbb', 'line', 60], ['chart', 180, 9, '#ffd15c', 'bars', 52]],
     p: [['server', 4, 60], ['server', 34, 60], ['labbench', 6, 108], ['labbench', 6, 150], ['dice', 206, 94], ['desk', 218, 144, '#9fb3d4', '#7ef0ff'], ['server', 242, 62], ['plant', 176, 50, '#ffffff'], ['lectern', 184, 152, c.color]],
     rep: [136, 74], ask: [136, 100], notes: [[36, 120], [223, 104], [73, 146]], trial: [174, 150], open: 1 }),
+  // The Stock Exchange is one wide hall: research on the left, the market floor in the middle, paper trading on the right.
+  exchange: () => ({ size: [456, 66, 190], wall: ['#2b3558', '#8a6a3c'], floor: ['marble', '#e4dccf', '#cfc4b6'], rugs: [[8, 58, 126, 126, '#31507e', '#8fb6e0'], [322, 58, 126, 126, '#2c6a4c', '#8fd8a8'], [210, 112, 36, 78, '#7c2a3f', '#ffd15c']],
+    w: [],
+    p: [['shelf', 6, 52, '#6b4a34', 5], ['shelf', 52, 52, '#6b4a34', 12], ['terminal', 14, 104, '#4a6a9c'], ['terminal', 78, 104, '#4a6a9c'], ['terminal', 14, 150, '#4a6a9c'], ['globe', 96, 48], ['plant', 2, 186],
+      ['post', 146, 98], ['post', 254, 98], ['bell', 210, 44], ['ropes', 144, 150], ['ropes', 268, 150], ['lectern', 160, 184, '#d9a441'], ['plant', 134, 40], ['plant', 298, 40], ['bench3', 262, 184],
+      ['terminal', 328, 104, '#3d8b5c'], ['terminal', 392, 104, '#3d8b5c'], ['terminal', 328, 150, '#3d8b5c'], ['terminal', 392, 150, '#3d8b5c'], ['cabinet', 426, 46], ['plant', 430, 186]],
+    people: [[228, 68], [104, 66], [370, 62], [206, 138], [104, 150]],
+    stations: [['market', 'Read the market board', [178, 112], 26, [146, 54, 58, 46]], ['market', 'Read the market board', [280, 112], 26, [254, 54, 58, 46]], ['research', 'Research a company', [40, 116], 22, [14, 68, 54, 38]], ['research', 'Research a company', [104, 116], 22, [78, 68, 54, 38]], ['research', 'Research a company', [40, 162], 20, [14, 114, 54, 38]], ['trade', 'Open your portfolio', [354, 116], 22, [328, 68, 54, 38]], ['trade', 'Open your portfolio', [418, 116], 22, [392, 68, 54, 38]], ['trade', 'Open your portfolio', [354, 162], 20, [328, 114, 54, 38]], ['trade', 'Open your portfolio', [418, 162], 20, [392, 114, 54, 38]], ['learn', 'Learn how markets work', [198, 180], 20, [160, 148, 30, 36]]] }),
   hall: () => ({ wall: ['#f6dfb8', '#a8433f'], floor: ['check', '#e6d3b4', '#d6bf9c'], rug: [116, 60, 40, 102, '#a8433f', '#ffd15c'],
     w: [['window', 20, 10], ['window', 60, 10], ['clock', 128, 6, '', 4], ['window', 186, 10], ['window', 226, 10], ['banner', 136, 28, 'WELCOME', '#7a2f2c']],
     p: [['kiosk', 28, 78, ['#1fb8a6', '#3f6df0', '#d9772b', '#8a5be8', '#ef4f7b']], ['kiosk', 72, 78, ['#2f9e5b', '#17a7e0', '#ef4f7b', '#ffd15c', '#3f6df0']], ['shelf', 176, 68, '#8a5638', 3], ['shelf', 220, 68, '#8a5638', 9], ['counter', 14, 134, 72, '#6d4bc0'], ['sofa', 194, 132, '#c94470'], ['plant', 2, 44], ['plant', 92, 158], ['plant', 158, 158]] })
 };
 
 const cache = {};
-export function buildRoom(env, c, host) {
-  const r = ROOMS[env](c ?? {}), key = c?.id ?? env, things = [], solids = [{ x: 0, y: 0, w: W, h: WALL + 2 }], spots = [], lights = [];
+export function buildRoom(env, c, host, crowd = []) {
+  const r = ROOMS[env](c ?? {}), [W, WALL, FLOOR] = r.size ?? [272, 46, 162], H = WALL + FLOOR, key = c?.id ?? env, things = [], solids = [{ x: 0, y: 0, w: W, h: WALL + 2 }], spots = [], lights = [];
   const ground = cache[key] ??= (() => {
     const cv = canvas(W, H + GAP), g = cv.getContext('2d'), p = pen(g), [kind, a, b] = r.floor, fn = FLOORS[kind];
     const strip = (x0, x1, y0, y1) => { for (let y = y0; y < y1; y++) { let run = x0, col = null; for (let x = x0; x <= x1; x++) { const k = x < x1 ? fn(g, x, y, a, b) : null; if (k !== col) { if (col) p(run, y, x - run, 1, col); run = x; col = k; } } } };
@@ -107,7 +119,7 @@ export function buildRoom(env, c, host) {
     p(0, 0, W, WALL, r.wall[0]); if (r.brick) for (let y = 0; y < WALL; y += 5) { p(0, y + 4, W, 1, dark(r.wall[0], .2)); for (let x = y / 5 % 2 * 6; x < W; x += 12) p(x, y, 1, 4, dark(r.wall[0], .2)); }
     p(0, 0, W, 2, dark(r.wall[1], .2)); p(0, WALL - 6, W, 6, r.wall[1]); p(0, WALL - 6, W, 1, lite(r.wall[1], .3)); p(0, WALL - 1, W, 1, dark(r.wall[1], .5));
     g.fillStyle = 'rgba(36,26,56,.16)'; g.fillRect(0, WALL, W, 5); g.fillRect(0, WALL, 3, FLOOR);
-    if (r.rug) { const [x, y, w, h, k, e] = r.rug, q = WALL + y - 34; p(x, q, w, h, dark(k, .35)); p(x + 1, q + 1, w - 2, h - 2, e); p(x + 3, q + 3, w - 6, h - 6, k); for (let i = 6; i < w - 8; i += 8) { p(x + i, q + 5, 3, 1, mix(k, e, .5)); p(x + i, q + h - 6, 3, 1, mix(k, e, .5)); } }
+    for (const rug of r.rugs ?? (r.rug ? [r.rug] : [])) { const [x, y, w, h, k, e] = rug, q = WALL + y - 34; p(x, q, w, h, dark(k, .35)); p(x + 1, q + 1, w - 2, h - 2, e); p(x + 3, q + 3, w - 6, h - 6, k); for (let i = 6; i < w - 8; i += 8) { p(x + i, q + 5, 3, 1, mix(k, e, .5)); p(x + i, q + h - 6, 3, 1, mix(k, e, .5)); } }
     p(W / 2 - 12, H - 10, 24, 12, '#7a4a30'); p(W / 2 - 11, H - 9, 22, 10, c ? dark(c.color, .15) : '#a8433f'); for (let i = 0; i < 5; i++) p(W / 2 - 8 + i * 4, H - 7, 1, 6, lite(c?.color ?? '#a8433f', .25));
     for (const [n, ...args] of r.w) if (!(n === 'banner' && !args[2])) HANG[n](p, ...args); return cv;
   })();
@@ -122,12 +134,14 @@ export function buildRoom(env, c, host) {
     const on = ([x, y], fit) => things.filter(t => t.n && fit(t.n)).map(t => ({ t, d: Math.hypot(Math.max(t.x - x, 0, x - t.x - t.img.width), Math.max(t.base - 8 - WALL - y, 0, y + WALL - t.base)) })).sort((a, b) => a.d - b.d)[0].t;
     const stick = (t, up) => ({ hit: [t.x, t.y - 8, t.img.width, t.img.height + 10], mx: t.x + (t.img.width >> 1), my: up ? t.y - 14 : t.y + (t.img.height * .3 | 0) - 6 });
     r.notes.forEach((n, i) => spot('note', 'Read the field note', n, { i, r: 17, mark: 'note', ...stick(on(n, k => !['lectern', 'plant', 'chair'].includes(k))) })); spot('trial', 'Take the decision trial', r.trial, { r: 17, mark: 'trial', ...stick(on(r.trial, k => k === 'lectern'), 1) });
+  } else if (r.stations) {
+    for (const [tab, label, at, reach, [x, y, w, h]] of r.stations) spot('exchange', label, at, { tab, r: reach, hit: [x, WALL + y - 8, w, h + 10] });
+    crowd.forEach((f, i) => { const [x, y] = r.people[i]; Object.assign(f, { x, y: WALL + y, dir: 'down' }); solids.push({ x: x - 6, y: WALL + y - 6, w: 12, h: 6 }); spots.push({ kind: 'folk', f, staff: true, label: f.who.name, x, y: WALL + y + 14, r: 26, ax: x, ay: WALL + y, hit: [x - 11, WALL + y - 31, 22, 34] }); });
   } else {
     rep = Object.assign(host, { x: 136, y: WALL + 34, dir: 'down' }); spot('host', 'Ada', [136, 60], { r: 28, ax: rep.x, ay: rep.y, hit: [rep.x - 13, rep.y - 32, 26, 36] });
     spot('compare', 'Compare careers', [72, 90], { r: 32, hit: [28, WALL + 30, 90, 52] }); spot('profiles', 'Career profiles', [220, 80], { r: 32, hit: [176, WALL + 16, 90, 56] });
-    spot('career-reviews', 'Career Reviews', [50, 144], { r: 28, mark: 'job', hit: [14, WALL + 108, 74, 34], mx: 50, my: 140 });
   }
   spots.push({ kind: 'exit', label: 'Go outside', x: W / 2, y: H + 8, r: 13, hit: [W / 2 - 14, H - 4, 28, GAP + 4] });
   const wet = (x, y) => x < 5 || x >= W - 5 || y >= H + GAP - 2 || (y >= H - 1 && (x < W / 2 - 9 || x > W / 2 + 9));
-  return { id: c?.id ?? 'hall', w: W, h: H + GAP, ground, things, solids, spots, lights, wet, rep, inside: true, frame: { w: W, h: H, gap: GAP }, spawn: { x: W / 2, y: H - 6 }, area: () => c ? c.place : 'Careers Hall' };
+  return { id: c?.id ?? env, people: r.stations ? crowd : [], w: W, h: H + GAP, ground, things, solids, spots, lights, wet, rep, inside: true, frame: { w: W, h: H, gap: GAP }, spawn: { x: W / 2, y: H - 6 }, area: r.stations ? x => x < 140 ? 'Research Department' : x > 316 ? 'Paper Trading Floor' : 'Main Market Floor' : () => c ? c.place : 'Careers Hall' };
 }

@@ -7,12 +7,12 @@ export const TILE = 16;
 const TW = 76, TH = 56, W = TW * TILE, H = TH * TILE;
 // Where each career stands: centre x and front y, in tiles. Extra careers in index.json take the spare lots.
 const LOTS = { 'commercial-banking': [10, 13], 'corporate-finance': [23, 13], 'investment-banking': [54, 13], 'asset-management': [67, 13], 'private-equity-vc': [10, 34], 'risk-quant': [23, 34], 'wealth-management': [54, 34] };
-const SPARE = [[67, 24], [10, 24]];
+const SPARE = [[10, 24]];
 // Ground: g grass, d dirt, c cobble, w water, s sand, b boards
 const RECTS = [
   ['d', 2, 14, 72, 3], ['d', 2, 35, 72, 3], ['d', 37, 3, 3, 44], ['d', 60, 16, 3, 20], ['d', 15, 16, 3, 20], ['c', 28, 14, 21, 24], ['g', 31, 27, 4, 6], ['g', 42, 27, 4, 6], ['d', 49, 24, 12, 2], ['d', 17, 24, 11, 2],
   ['s', 0, 44, 76, 6], ['w', 0, 48, 76, 8], ['w', 0, 47, 22, 2], ['w', 58, 46, 18, 3], ['d', 37, 38, 3, 8], ['b', 36, 45, 5, 8],
-  ['w', 66, 25, 7, 6], ['w', 65, 26, 9, 4]
+  ['w', 66, 18, 7, 6], ['w', 65, 19, 9, 4]
 ];
 function groundAt(tx, ty) { let k = 'g'; for (const [t, x, y, w, h] of RECTS) if (tx >= x && tx < x + w && ty >= y && ty < y + h) k = t; return k; }
 
@@ -52,12 +52,12 @@ export function buildTown(careers) {
   };
   const free = [...SPARE]; careers.forEach(c => { const lot = LOTS[c.id] ?? free.shift(); if (lot) house(c.env, c, lot, c.id, c.short); });
   house('hall', {}, [38.5, 13], 'hall', 'Careers Hall');
+  house('exchange', {}, [67, 34], 'exchange', 'The Stock Exchange');
 
   // Plaza
   const F = [N.fountain(0), N.fountain(1), N.fountain(2)], fx = 38.5 * TILE, fy = 23 * TILE; add(F[0], fx, fy, { frames: F, rate: 6, solid: [58, 20] }); lights.push({ x: fx, y: fy - 20, r: 40, c: '#8fd8ff' });
   const B = N.bench(); for (const [x, y] of [[32, 18.6], [45, 18.6], [32, 25.6], [45, 25.6]]) add(B, x * TILE, y * TILE, { solid: [28, 6] });
-  const boardAt = (kind, label, x, y, c) => { add(N.board(c), x * TILE, y * TILE, { solid: [34, 5] }); spots.push({ kind, label, x: x * TILE, y: y * TILE + 9, r: 20, hit: [x * TILE - 19, y * TILE - 34, 38, 36] }); };
-  add(N.planter('#ff9dbb', '#ffd15c'), 34 * TILE, 35.2 * TILE, { solid: [26, 6] }); boardAt('career-reviews', 'Career Reviews', 43, 35.2, '#6d4bc0');
+  add(N.planter('#ff9dbb', '#ffd15c'), 34 * TILE, 35.2 * TILE, { solid: [26, 6] }); add(N.planter('#ffd15c', '#ffffff'), 43 * TILE, 35.2 * TILE, { solid: [26, 6] });
   add(N.stall('#e8695a'), 30.6 * TILE, 22.8 * TILE, { solid: [40, 12] }); add(N.stall('#3f9fb8'), 46.4 * TILE, 22.8 * TILE, { solid: [40, 12] });
   add(N.planter('#ff9dbb', '#ffffff'), 33 * TILE, 15.8 * TILE, { solid: [26, 6] }); add(N.planter('#ffd15c', '#ff9dbb'), 44 * TILE, 15.8 * TILE, { solid: [26, 6] });
 
@@ -66,16 +66,16 @@ export function buildTown(careers) {
   const T = (i, x, y) => add(greens[i], x * TILE, y * TILE, { solid: [10, 6] }), PI = (x, y) => add(hash(x | 0, y | 0) > .5 ? P : P2, x * TILE, y * TILE, { solid: [8, 6] }), BU = (i, x, y) => add(bushes[i], x * TILE, y * TILE, { solid: [18, 5] });
   for (let x = 1.5; x < 76; x += 2.6) { const y = 2.6 + hash(x * 10 | 0, 2) * .8; if (Math.abs(x - 38.5) > 7) (hash(x * 10 | 0, 5) > .45 ? PI(x, y) : T(hash(x * 10 | 0, 6) > .5 ? 0 : 1, x, y)); }
   for (let y = 5; y < 44; y += 2.7) { if (Math.abs(y - 15.6) > 2 && Math.abs(y - 36.6) > 2) { (hash(1, y * 10 | 0) > .5 ? PI(1.1, y) : T(0, 1.2, y)); (hash(2, y * 10 | 0) > .5 ? PI(75, y) : T(1, 74.8, y)); } }
-  [[3, 21.5, 22], [2, 5.5, 25], [0, 12.6, 21.6], [1, 11, 40.5], [0, 4.6, 41.6], [2, 25.6, 42], [0, 32.9, 30.8], [2, 44, 30.8], [1, 52, 22], [3, 57.6, 21.6], [0, 64.2, 22.4], [2, 72, 22.6], [0, 64, 34.2], [1, 72.4, 34], [2, 67.6, 34.2], [0, 52, 41.6], [3, 61, 42], [1, 69, 41.4], [0, 32.4, 8], [1, 45, 8], [0, 16.4, 9], [3, 60.6, 9], [1, 29.6, 41.4], [2, 47.4, 42]].forEach(a => T(...a));
+  [[3, 21.5, 22], [2, 5.5, 25], [0, 12.6, 21.6], [1, 11, 40.5], [0, 4.6, 41.6], [2, 25.6, 42], [0, 32.9, 30.8], [2, 44, 30.8], [1, 52, 22], [3, 57.6, 21.6], [0, 63.6, 22.4], [0, 52, 41.6], [3, 61, 42], [1, 69, 41.4], [0, 32.4, 8], [1, 45, 8], [0, 16.4, 9], [3, 60.6, 9], [1, 29.6, 41.4], [2, 47.4, 42]].forEach(a => T(...a));
   [[4.6, 21], [27, 21.4], [50, 21], [73.2, 30], [15.4, 41], [57, 40.8], [20.4, 40.4], [66, 40.6], [30.6, 5.6], [47, 5.6]].forEach(a => PI(...a));
-  [[0, 3.4, 19], [2, 13, 18.6], [1, 20.4, 18.8], [3, 26.4, 28], [1, 50.4, 28], [2, 58.6, 28], [3, 64.4, 31.6], [1, 70, 33], [2, 32, 28.8], [3, 34, 32.4], [1, 43, 28.8], [2, 45, 32.4], [0, 33.4, 41], [3, 43.6, 40.6], [1, 8, 40.2], [2, 63.6, 40]].forEach(a => BU(...a));
+  [[0, 3.4, 19], [2, 13, 18.6], [1, 20.4, 18.8], [3, 26.4, 28], [1, 50.4, 28], [2, 58.6, 28], [2, 32, 28.8], [3, 34, 32.4], [1, 43, 28.8], [2, 45, 32.4], [0, 33.4, 41], [3, 43.6, 40.6], [1, 8, 40.2], [2, 63.6, 40]].forEach(a => BU(...a));
   const L = N.lamp(); for (const [x, y] of [[29, 17.6], [48, 17.6], [29, 34.4], [48, 34.4], [35.4, 26.4], [41.6, 26.4], [5, 17.9], [17.8, 13.8], [30.6, 13.9], [46.6, 13.9], [60, 13.8], [72.6, 17.9], [4, 38.9], [17, 38.9], [31, 39.4], [46, 39.4], [60.4, 34.6], [70, 38.9], [35.4, 43.4], [41.4, 43.4], [59.4, 23.8], [18.6, 23.8]]) { add(L, x * TILE, y * TILE, { solid: [6, 4] }); lights.push({ x: x * TILE, y: y * TILE - 33, r: 58, c: '#ffca72' }); }
   add(N.boat('#e8695a'), 30 * TILE, 51.6 * TILE, { bob: 1 }); add(N.boat('#3f9fb8'), 47 * TILE, 53 * TILE, { bob: 1 }); [[8, 46], [24, 45.4], [55, 45.6], [70, 45]].forEach(([x, y]) => add(N.rock(), x * TILE, y * TILE, { solid: [14, 5] }));
   spots.push({ kind: 'view', label: 'Look at the lake', x: 38.5 * TILE, y: 52.4 * TILE, r: 18, hit: [38.5 * TILE - 20, 51.6 * TILE, 40, 20] });
   add(N.post('#ffd15c'), 41.6 * TILE, 39.6 * TILE, { solid: [8, 4] }); spots.push({ kind: 'sign', id: 'town', label: 'Read the sign', x: 41.6 * TILE, y: 39.6 * TILE + 8, r: 18, hit: [41.6 * TILE - 11, 39.6 * TILE - 24, 22, 28] });
 
   const wet = (x, y) => { const tx = x >> 4, ty = y >> 4; return tx < 0 || ty < 0 || tx >= TW || ty >= TH || kinds[ty * TW + tx] === 'w'; };
-  const areas = [['The dock', 36, 45, 5, 8], ['Town square', 28, 14, 21, 24], ['The lakefront', 0, 42, 76, 14], ['Lily park', 60, 20, 16, 15], ['Bankside', 0, 0, 28, 20], ['Dealmakers\' Row', 49, 0, 27, 20], ['Careers Hall', 28, 0, 21, 14], ['Workshop Lane', 0, 20, 28, 22], ['Manor Green', 49, 20, 27, 22]];
+  const areas = [['The dock', 36, 45, 5, 8], ['Town square', 28, 14, 21, 24], ['The lakefront', 0, 42, 76, 14], ['Exchange Square', 60, 26, 16, 14], ['Lily park', 60, 17, 16, 9], ['Bankside', 0, 0, 28, 20], ['Dealmakers\' Row', 49, 0, 27, 20], ['Careers Hall', 28, 0, 21, 14], ['Workshop Lane', 0, 20, 28, 22], ['Manor Green', 49, 20, 27, 22]];
   return { id: 'town', w: W, h: H, ground, things, solids, spots, lights, doors, wet, spawn: { x: 38.5 * TILE, y: 25.4 * TILE + 8 }, outside: true,
     area: (x, y) => areas.find(([, a, b, w, h]) => x >= a * 16 && x < (a + w) * 16 && y >= b * 16 && y < (b + h) * 16)?.[0] ?? 'Capital City' };
 }

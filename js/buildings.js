@@ -1,4 +1,4 @@
-// The eight building fronts. Each painter returns { img, door, lit, depth }:
+// The nine building fronts. Each painter returns { img, door, lit, depth }:
 // door = door centre measured from the left edge, lit = windows that glow at night, depth = how much of the footprint is solid.
 import { paint, outline, dark, lite, mix, textWidth, hash } from './px.js';
 
@@ -81,7 +81,18 @@ const PAINT = {
     p(4, 54, 138, 5, c.color); wall(p, 6, 59, 134, 57, '#eef3fb', 'panel'); sign(p, 73, 63, 'RISK & QUANT', '#0f2447', '#7ef0ff'); for (const x of [14, 98]) { p(x, 82, 34, 24, '#17325e'); const pts = [18, 17, 14, 8, 4, 3, 4, 8, 14, 17, 18]; for (let i = 0; i < 10; i++) p.line(x + 2 + i * 3, 83 + pts[i], x + 5 + i * 3, 83 + pts[i + 1], '#7ef0ff'); p(x, 80, 34, 2, '#b8c6de'); lit.push([x, 82, 34, 24]); }
     p(58, 80, 30, 36, '#b8c6de'); p(60, 82, 26, 34, '#86d7f5'); p(72, 82, 2, 34, '#b8c6de'); p(63, 86, 3, 12, '#e4faff'); lit.push([60, 82, 26, 34]); p(6, 110, 52, 4, c.color); p(88, 110, 52, 4, c.color); base(p, 2, 116, 142); steps(p, 56, 115, 34);
   }),
-  // The public careers hall: comparisons and the career review desk live here.
+  // The public careers hall: comparisons live here.
+  // The Stock Exchange: a columned hall under a wide pediment, with a price board across the front.
+  exchange: () => make(178, 134, 89, 62, (p, lit) => {
+    const W = '#ece3d2', D = '#cbbfae', G = '#d9a441';
+    for (let i = 0; i < 30; i++) { p(89 - i * 3 - 1, 8 + i, i * 6 + 2, 1, i % 6 === 5 ? dark(W, .12) : W); p(89 + i * 3 - 6, 8 + i, 6, 1, D); } p(0, 38, 178, 5, lite(W, .5)); p(0, 42, 178, 2, dark(W, .35));
+    p.disc(89, 26, 9, dark(G, .25)); p.disc(89, 26, 8, G); p.line(84, 29, 87, 26, '#fff6d8'); p.line(87, 26, 90, 28, '#fff6d8'); p.line(90, 28, 94, 22, '#fff6d8'); p(92, 22, 3, 1, '#fff6d8'); p(94, 22, 1, 3, '#fff6d8');
+    p(88, 0, 2, 9, '#5a4a52'); p(90, 0, 15, 8, '#2f9e5b'); p(90, 6, 15, 2, '#1f7a45');
+    wall(p, 6, 44, 166, 84, '#d8cdbb', 'stone'); p(4, 44, 170, 16, '#17132b'); p(4, 44, 170, 1, G); p(4, 59, 170, 1, G); p.text('THE STOCK EXCHANGE', 89 - (textWidth('THE STOCK EXCHANGE') >> 1), 48, '#ffd368'); lit.push([4, 44, 170, 16]);
+    p(12, 66, 154, 56, '#6f7f9a'); for (let x = 14; x < 164; x += 12) for (const y of [68, 86, 104]) { p(x, y, 10, 16, hash(x, y, 4) > .35 ? '#8fc4e8' : WARM); p(x, y, 10, 2, '#dff0fb'); lit.push([x, y, 10, 16]); }
+    for (const x of [8, 34, 58, 108, 132, 158]) { p(x - 2, 60, 16, 4, lite(W, .4)); p(x, 64, 12, 58, W); p(x + 9, 64, 3, 58, D); p(x + 2, 64, 1, 58, D); p(x + 6, 64, 1, 58, D); p(x, 64, 2, 58, lite(W, .5)); p(x - 2, 121, 16, 5, lite(W, .3)); }
+    door(p, 78, 88, 22, 40, '#7a4a30', 1); lit.push([80, 91, 18, 14]); base(p, 0, 126, 178); for (let i = 0; i < 3; i++) p(64 - i * 3, 124 + i * 3, 50 + i * 6, 3, i % 2 ? '#cfc3b2' : '#e6dcc8');
+  }),
   hall: () => make(172, 132, 86, 64, (p, lit) => {
     hip(p, 6, 30, 160, 34, 24, '#d9684a'); wall(p, 10, 68, 152, 58, '#f3e2bf', 'brick'); wall(p, 66, 18, 40, 108, '#fbf0d8'); hip(p, 62, 4, 48, 13, 20, '#d9684a'); p(84, 0, 4, 5, '#ffd15c');
     p.disc(86, 36, 11, '#6d3a2c'); p.disc(86, 36, 9, '#fffaf0'); p(85, 29, 2, 8, '#3a2742'); p(86, 36, 6, 2, '#3a2742'); lit.push([77, 27, 18, 18]); sign(p, 86, 56, 'CAREERS HALL', '#7a2f2c', '#ffe9b0');
