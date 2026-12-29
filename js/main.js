@@ -88,8 +88,17 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { run = e.shiftKey; keys.delete(e.code); }); addEventListener('blur', () => { keys.clear(); held = false; });
 const pad = $('#stick'), knob = pad.firstElementChild, tilt = e => { const r = pad.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, d = Math.hypot(x, y), m = r.width / 2 - 12, k = d > m ? m / d : 1; stick.x = d < 10 ? 0 : x / Math.max(d, m); stick.y = d < 10 ? 0 : y / Math.max(d, m); knob.style.transform = `translate(${x * k}px,${y * k}px)`; route = []; goal = trip = null; };
-pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); tilt(e); }); pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId)) tilt(e); });
-for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, () => { stick.x = stick.y = 0; knob.style.transform = ''; });
+const release = () => { finger = null; stick.x = stick.y = 0; knob.style.transform = ''; };
+// Fingers use touch events: phones cancel pointer events too easily, for long presses and page gestures.
+let finger = null; const mine = e => [...e.changedTouches].find(t => t.identifier === finger);
+pad.addEventListener('touchstart', e => { e.preventDefault(); if (finger !== null && [...e.touches].some(t => t.identifier === finger)) return; const t = e.changedTouches[0]; finger = t.identifier; tilt(t); }, { passive: false });
+pad.addEventListener('touchmove', e => { e.preventDefault(); const t = mine(e); if (t) tilt(t); }, { passive: false });
+for (const n of ['touchend', 'touchcancel']) pad.addEventListener(n, e => { if (mine(e)) release(); });
+pad.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; pad.setPointerCapture(e.pointerId); tilt(e); }); pad.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && pad.hasPointerCapture(e.pointerId)) tilt(e); });
+for (const n of ['pointerup', 'pointercancel']) pad.addEventListener(n, e => { if (e.pointerType !== 'touch') release(); });
+addEventListener('blur', release); document.addEventListener('visibilitychange', release); pad.addEventListener('contextmenu', e => e.preventDefault());
+// Some phones claim to have a mouse, so the first real touch also switches the touch controls on.
+const touchy = () => document.documentElement.classList.add('touch'); if (matchMedia('(hover:none)').matches) touchy(); addEventListener('touchstart', touchy, { passive: true, once: true });
 $('#act').onclick = () => near && interact(near);
 
 // --- movement ---------------------------------------------------------------------
