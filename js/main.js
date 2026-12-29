@@ -166,7 +166,7 @@ function frame(now) {
   const d = today(), h = d.getHours(), clock = `${DAYS[d.getDay()]} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`, place = world.area(player.x, player.y); if (clock + place !== shown) { shown = clock + place; ui.clock(clock, h < 6 || h >= 19, place); if (place !== areaName && mode === 'walk' && (world.outside || world.people?.length) && areaName) ui.areaCard(place); areaName = place; }
   const act = $('#act'), show = near && mode === 'walk' && !ui.isOpen() && !busy; act.hidden = !show; if (show) { const s = near, t = s.kind === 'door' ? 'Enter ' + s.label : s.kind === 'rep' || s.kind === 'folk' || s.kind === 'host' ? 'Talk to ' + s.label : s.label; if (act.dataset.k !== t) { act.dataset.k = t; act.innerHTML = `<kbd>E</kbd>${ui.esc(t)}`; } }
   const w = $('#going'), on = !!(trip && route.length && mode === 'walk'); w.hidden = !on; if (on && w.dataset.k !== trip.id) { w.dataset.k = trip.id; w.textContent = `Walking to ${trip.label}`; }
-  const hv = $('#hero-view'); if (hv && mode === 'title') { const q = hv.getContext('2d'), was = player.dir; player.dir = ['down', 'down', 'right', 'up', 'left'][Math.floor(time / 1.1) % 5]; player.moving = !calm; player.step += dt * 60; q.clearRect(0, 0, 24, 32); q.drawImage(player.sprite(time), 1, 1); player.dir = was; player.moving = false; }
+  const hv = $('#hero-view'); if (hv && mode === 'title') { const q = hv.getContext('2d'), was = player.dir; player.dir = 'down'; player.moving = false; q.clearRect(0, 0, 24, 32); q.drawImage(player.sprite(time), 1, 1); player.dir = was; player.moving = false; }
 }
 
 try {
