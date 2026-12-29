@@ -1,0 +1,9 @@
+[
+  {"notes":["pay","ladder"],"words":"\\bpa(y|id|ys|ying)\\b|salar|\\bearn|money|\\bmake\\b.*\\b(year|much|month)|how much|bonus|wage|income|\\brich|carry|compensation|\\$|\\d+ years|promot|level|ladder|senior|move up|career path|job title"},
+  {"notes":["entry","qualifications","majors","recruiting"],"words":"\\bget (in|into|a job|hired|started)|become|qualif|degree|major|college|universit|school|study|course|class|intern|interview|hire|hiring|recruit|resume|\\bcv\\b|\\bmba\\b|\\bcfa\\b|\\bcpa\\b|entry|first job|start(ing)? out|prepare|requirements?"},
+  {"notes":["technical","interpersonal"],"words":"skill|good at|math|technical|excel|coding|program|talent|personality|suit me|right for me|fit for|shy|introvert|need to know"},
+  {"notes":["hours","tuesday"],"words":"hours|\\bday\\b|tuesday|week|schedule|routine|typical|what do you do|your job|life|busy|overtime|stress"},
+  {"notes":["pros","cons","hardest","wish","exits"],"words":"\\bpros?\\b|\\bcons?\\b|best|worst|hard|difficult|downside|upside|like about|enjoy|love|hate|regret|wish|advantage|worth it|good job|should i (be|do|go|choose|pick|become)|better|compare|versus|\\bvs\\b|different|leave|quit|after this|exit|stress|fun|boring"},
+  {"notes":["scenarios","firms"],"words":"example|scenario|walk me|show me|how does|firm|compan(y|ies)|where do|kinds? of|types? of|work (at|for)"},
+  {"notes":["ai"],"words":"\\bai\\b|a\\.i\\.|artificial|robot|automat|replace|future|chatgpt"}
+]
