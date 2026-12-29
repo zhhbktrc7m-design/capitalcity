@@ -36,6 +36,9 @@ const problem = e => `<p class="${e.code === 'no_prices' ? 'note' : 'warn'}">${e
 
 // --- what the wall boards show
 const live = { floor: null, account: null };
+// For SandP City: the made-up market everyone shares, and which companies this player owns.
+export const practiceFloor = async () => { const r = await fetch(API + '/floor', { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error('floor'); return r.json(); };
+export const owned = async () => new Set(me ? (await api('/portfolio').catch(() => ({ positions: [] }))).positions.map(p => p.symbol) : []);
 export async function refresh() { api('/floor').then(f => { live.floor = f; }).catch(() => {}); if (me) api('/portfolio').then(p => { live.account = p.account; }).catch(() => {}); else live.account = null; }
 const BOARD = ['SPYDR', 'QQQAK', 'DOUGH', 'RUSTL'], strips = new Map();
 const lettering = (s, c) => { const k = c + s; if (!strips.has(k)) { if (strips.size > 80) strips.clear(); const cv = canvas(Math.max(1, textWidth(s)), 8); pen(cv.getContext('2d')).text(s, 0, 0, c); strips.set(k, cv); } return strips.get(k); };
@@ -112,7 +115,7 @@ const STATE = { open: 'Market open', pre: 'Before the open', after: 'After hours
 const status = () => { if (!clock) return ''; if (clock.practice) return `<span class="lamp ${clock.state}"></span>Practice market. ${clock.state === 'open' ? `New prices after ${clock.closes === '13:00' ? '1 PM' : '4 PM'} New York time.` : `Next new prices ${day(clock.next)}.`}`; const why = clock.state === 'closed' ? clock.holiday ? ` for ${clock.holiday}` : clock.weekend ? ' for the weekend' : '' : ''; return `<span class="lamp ${clock.state}"></span>${STATE[clock.state]}${esc(why)}. ${clock.state === 'open' ? `Closes at ${clock.closes === '13:00' ? '1 PM' : '4 PM'} New York time.` : `Next session ${day(clock.next)}.`}`; };
 export function open(to = 'market', arg) {
   tab = to; play('open');
-  if (!isOpen() || !$('.xbody')) { panel(`<div class="banner"><small id="xstate"></small><h2>The Stock Exchange</h2></div><nav class="tabs">${TABS.map(([k, n]) => `<button data-x="tab:${k}">${n}</button>`).join('')}</nav><div class="xbody"></div><p class="src" id="xsrc"></p>`, { cls: 'wide desk', color: '#d9a441', onClose: () => { turn++; clearInterval(poll); ticket = null; refresh(); } }); $('.sheet').onclick = click; $('.sheet').onsubmit = submit; $('.sheet').oninput = typed; clearInterval(poll); poll = setInterval(() => { if (!document.hidden && !ticket && !/INPUT|SELECT/.test(document.activeElement?.tagName)) show(true); }, 600000); }
+  if (!isOpen() || !$('.xbody')) { panel(`<div class="banner"><small id="xstate"></small><h2>The Stock Exchange</h2></div><nav class="tabs">${TABS.map(([k, n]) => `<button data-x="tab:${k}">${n}</button>`).join('')}</nav><div class="xbody"></div><p class="src" id="xsrc"></p>`, { cls: 'wide desk', color: '#d9a441', onClose: () => { turn++; clearInterval(poll); ticket = null; refresh(); dispatchEvent(new Event('exchange-closed')); } }); $('.sheet').onclick = click; $('.sheet').onsubmit = submit; $('.sheet').oninput = typed; clearInterval(poll); poll = setInterval(() => { if (!document.hidden && !ticket && !/INPUT|SELECT/.test(document.activeElement?.tagName)) show(true); }, 600000); }
   if (to === 'research') { stock = arg ? { symbol: arg } : null; } if (to === 'trade') page = arg ?? page; show(false, arg);
 }
 const paint = html => { const b = $('.xbody'); if (b) b.innerHTML = html; };

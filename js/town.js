@@ -7,7 +7,7 @@ export const TILE = 16;
 const TW = 76, TH = 56, W = TW * TILE, H = TH * TILE;
 // Where each career stands: centre x and front y, in tiles. Extra careers in index.json take the spare lots.
 const LOTS = { 'commercial-banking': [10, 13], 'corporate-finance': [23, 13], 'investment-banking': [54, 13], 'asset-management': [67, 13], 'private-equity-vc': [10, 34], 'risk-quant': [23, 34], 'wealth-management': [54, 34] };
-const SPARE = [[10, 24]];
+const SPARE = [];
 // Ground: g grass, d dirt, c cobble, w water, s sand, b boards
 const RECTS = [
   ['d', 2, 14, 72, 3], ['d', 2, 35, 72, 3], ['d', 37, 3, 3, 44], ['d', 60, 16, 3, 20], ['d', 15, 16, 3, 20], ['c', 28, 14, 21, 24], ['g', 31, 27, 4, 6], ['g', 42, 27, 4, 6], ['d', 49, 24, 12, 2], ['d', 17, 24, 11, 2],
@@ -55,11 +55,17 @@ export function buildTown(careers) {
   house('hall', {}, [38.5, 13], 'hall', 'Careers Hall');
   house('exchange', {}, [67, 34], 'exchange', 'The Stock Exchange');
 
+  house('station', {}, [10, 24], 'city', 'SandP City Station');
+
   // Plaza
+  const game = (id, label, x, y, hit) => spots.push({ kind: 'game', id, label, x: x * TILE, y: y * TILE, r: 20, hit });
   const F = [N.fountain(0), N.fountain(1), N.fountain(2)], fx = 38.5 * TILE, fy = 23 * TILE; add(F[0], fx, fy, { frames: F, rate: 6, solid: [58, 20] }); lights.push({ x: fx, y: fy - 20, r: 40, c: '#8fd8ff' });
+  spots.push({ kind: 'fountain', label: 'Toss a coin', x: fx, y: fy + 9, r: 24, hit: [fx - 31, fy - 52, 62, 52] });
   const B = N.bench(); for (const [x, y] of [[32, 18.6], [45, 18.6], [32, 25.6], [45, 25.6]]) add(B, x * TILE, y * TILE, { solid: [28, 6] });
   add(N.planter('#ff9dbb', '#ffd15c'), 34 * TILE, 35.2 * TILE, { solid: [26, 6] }); add(N.planter('#ffd15c', '#ffffff'), 43 * TILE, 35.2 * TILE, { solid: [26, 6] });
   add(N.stall('#e8695a'), 30.6 * TILE, 22.8 * TILE, { solid: [40, 12] }); add(N.stall('#3f9fb8'), 46.4 * TILE, 22.8 * TILE, { solid: [40, 12] });
+  game('lemonade', 'Run the lemonade stand', 30.6, 23.4, [30.6 * TILE - 22, 22.8 * TILE - 44, 44, 44]); game('savings', 'Use the savings machine', 46.4, 23.4, [46.4 * TILE - 22, 22.8 * TILE - 44, 44, 44]);
+  add(N.board('#8a5be8'), 47 * TILE, 28.6 * TILE, { solid: [34, 5] }); game('scam', 'Play Scam or safe?', 47, 29.2, [47 * TILE - 19, 28.6 * TILE - 36, 38, 36]);
   add(N.planter('#ff9dbb', '#ffffff'), 33 * TILE, 15.8 * TILE, { solid: [26, 6] }); add(N.planter('#ffd15c', '#ff9dbb'), 44 * TILE, 15.8 * TILE, { solid: [26, 6] });
 
   // Trees, lamps and bushes
@@ -72,6 +78,7 @@ export function buildTown(careers) {
   [[0, 3.4, 19], [2, 13, 18.6], [1, 20.4, 18.8], [3, 26.4, 28], [1, 50.4, 28], [2, 58.6, 28], [2, 32, 28.8], [3, 34, 32.4], [1, 43, 28.8], [2, 45, 32.4], [0, 33.4, 41], [3, 43.6, 40.6], [1, 8, 40.2], [2, 63.6, 40]].forEach(a => BU(...a));
   const L = N.lamp(); for (const [x, y] of [[29, 17.6], [48, 17.6], [29, 34.4], [48, 34.4], [35.4, 26.4], [41.6, 26.4], [5, 17.9], [17.8, 13.8], [30.6, 13.9], [46.6, 13.9], [60, 13.8], [72.6, 17.9], [4, 38.9], [17, 38.9], [31, 39.4], [46, 39.4], [60.4, 34.6], [70, 38.9], [35.4, 43.4], [41.4, 43.4], [59.4, 23.8], [18.6, 23.8]]) { add(L, x * TILE, y * TILE, { solid: [6, 4] }); lights.push({ x: x * TILE, y: y * TILE - 33, r: 58, c: '#ffca72' }); }
   add(N.boat('#e8695a'), 30 * TILE, 51.6 * TILE, { bob: 1 }); add(N.boat('#3f9fb8'), 47 * TILE, 53 * TILE, { bob: 1 }); [[8, 46], [24, 45.4], [55, 45.6], [70, 45]].forEach(([x, y]) => add(N.rock(), x * TILE, y * TILE, { solid: [14, 5] }));
+  const D = [N.duck(0), N.duck(1)]; add(D[0], 34 * TILE, 50.2 * TILE, { bob: 1, frames: D, rate: .6 }); spots.push({ kind: 'duck', label: 'Talk to the duck', x: 36.6 * TILE, y: 50.4 * TILE, r: 14, hit: [34 * TILE - 12, 50.2 * TILE - 18, 24, 20] });
   spots.push({ kind: 'view', label: 'Look at the lake', x: 38.5 * TILE, y: 52.4 * TILE, r: 18, hit: [38.5 * TILE - 20, 51.6 * TILE, 40, 20] });
   add(N.post('#ffd15c'), 41.6 * TILE, 39.6 * TILE, { solid: [8, 4] }); spots.push({ kind: 'sign', id: 'town', label: 'Read the sign', x: 41.6 * TILE, y: 39.6 * TILE + 8, r: 18, hit: [41.6 * TILE - 11, 39.6 * TILE - 24, 22, 28] });
 

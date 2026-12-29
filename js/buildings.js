@@ -93,6 +93,11 @@ const PAINT = {
     for (const x of [8, 34, 58, 108, 132, 158]) { p(x - 2, 60, 16, 4, lite(W, .4)); p(x, 64, 12, 58, W); p(x + 9, 64, 3, 58, D); p(x + 2, 64, 1, 58, D); p(x + 6, 64, 1, 58, D); p(x, 64, 2, 58, lite(W, .5)); p(x - 2, 121, 16, 5, lite(W, .3)); }
     door(p, 78, 88, 22, 40, '#7a4a30', 1); lit.push([80, 91, 18, 14]); base(p, 0, 126, 178); for (let i = 0; i < 3; i++) p(64 - i * 3, 124 + i * 3, 50 + i * 6, 3, i % 2 ? '#cfc3b2' : '#e6dcc8');
   }),
+  // The train to SandP City.
+  station: () => make(112, 92, 56, 52, (p, lit) => {
+    hip(p, 6, 12, 100, 26, 18, '#4a6fc0'); p(48, 2, 16, 12, '#fbf0d8'); p.disc(56, 8, 4, '#241a38'); p.disc(56, 8, 3, '#fffaf0'); p(56, 6, 1, 3, '#241a38'); wall(p, 10, 42, 92, 44, '#e6d6bc', 'brick'); p(4, 42, 104, 12, '#17132b'); p(4, 42, 104, 1, '#ffd368'); p(4, 53, 104, 1, '#ffd368'); p.text('SANDP CITY TRAIN', 56 - (textWidth('SANDP CITY TRAIN') >> 1), 45, '#ffd368'); lit.push([4, 42, 104, 12]);
+    for (const x of [18, 78]) win(p, lit, x, 62, 16, 14, {}); door(p, 46, 60, 20, 26, '#2f4b96', 1); base(p, 4, 86, 104); steps(p, 42, 85, 28);
+  }),
   hall: () => Object.assign(make(172, 132, 86, 64, (p, lit) => {
     hip(p, 6, 30, 160, 34, 24, '#d9684a'); wall(p, 10, 68, 152, 58, '#f3e2bf', 'brick'); wall(p, 66, 18, 40, 108, '#fbf0d8'); hip(p, 62, 4, 48, 13, 20, '#d9684a'); p(84, 0, 4, 5, '#ffd15c');
     p.disc(86, 36, 11, '#6d3a2c'); p.disc(86, 36, 9, '#fffaf0'); lit.push([77, 27, 18, 18]); sign(p, 86, 56, 'CAREERS HALL', '#7a2f2c', '#ffe9b0');
