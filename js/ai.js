@@ -4,6 +4,10 @@
 // With neither, mode is "off" and the game says so instead of pretending.
 import { mentorPrompt, safety } from './data.js';
 
+// Where the public site's AI answers from (see online/worker.js). The local game uses its own server instead.
+const ONLINE = 'https://guides.capitalcity-game.workers.dev/';
+const SERVER = location.hostname.endsWith('.github.io') && ONLINE ? ONLINE : '';
+
 export const ai = { mode: 'off', label: '', left: null, limit: null, ready: null };
 let sample = null;
 
@@ -15,12 +19,12 @@ async function connect() {
     return;
   }
   try {
-    const r = await fetch('api/status', { signal: AbortSignal.timeout(6000) }), d = r.ok ? await r.json() : null;
-    if (d) Object.assign(ai, { mode: d.ai ? 'server' : 'off', label: d.provider ?? '', left: d.left, limit: d.limit });
+    const r = await fetch(SERVER + 'api/status', { signal: AbortSignal.timeout(6000) }), d = r.ok ? await r.json() : null;
+    if (d) Object.assign(ai, { mode: d.ai ? 'server' : 'off', label: d.provider ?? '', left: d.left, limit: d.limit, warm: d.warm });
   } catch { /* static hosting without the server */ }
 }
 // Asks the server to get this guide ready, so a local AI starts its first answer sooner.
-export const warmUp = id => initAI().then(() => ai.mode === 'server' && fetch('api/warm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ career: id }) })).catch(() => {});
+export const warmUp = id => initAI().then(() => ai.warm && fetch(SERVER + 'api/warm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ career: id }) })).catch(() => {});
 export const initAI = () => (ai.ready ??= connect());
 
 const FRIENDLY = {
@@ -51,7 +55,7 @@ export async function ask(career, history, onText, signal) {
   if (ai.mode === 'off') throw new AiError('No AI is connected to this copy of the game.', 'no_ai');
   let r, text = '';
   try {
-    r = await fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ career: career.id, messages: list }), signal });
+    r = await fetch(SERVER + 'api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ career: career.id, messages: list }), signal });
     if (!r.ok) { const d = await r.json().catch(() => ({})); if (d.left != null) ai.left = d.left; throw new AiError(d.error ?? 'Something went wrong. Please try again.', d.code); }
     const reader = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
@@ -66,7 +70,7 @@ export async function ask(career, history, onText, signal) {
     }
   } catch (e) {
     if (signal?.aborted) return null;
-    throw e instanceof AiError ? e : new AiError("Can't reach the game server. Check that it's still running, then try again.", 'network');
+    throw e instanceof AiError ? e : new AiError("Can't reach the guides right now. Check your connection, then try again.", 'network');
   }
   if (!text) throw new AiError('The answer came back empty. Please try again.', 'empty');
   return text;
