@@ -42,11 +42,12 @@ function paintGround() {
 
 let cached;
 export function buildTown(careers) {
-  const { c: ground, kinds } = cached ??= paintGround(), things = [], solids = [], spots = [], lights = [], doors = {};
+  const { c: ground, kinds } = cached ??= paintGround(), things = [], solids = [], spots = [], lights = [], clocks = [], doors = {};
   const add = (img, cx, by, o = {}) => { const t = { img, x: Math.round(cx - img.width / 2), y: Math.round(by - img.height), base: by + (o.lift ?? 0), ...o }; things.push(t); if (o.solid) { const [w, h] = o.solid; solids.push({ x: cx - w / 2, y: by - h, w, h }); } return t; };
   const house = (env, c, [tx, ty], id, name) => {
     const b = building(env, c), cx = tx * TILE, by = ty * TILE + 10, x = Math.round(cx - b.img.width / 2), y = by - b.img.height, dx = x + b.door; things.push({ img: b.img, x, y, base: by - 4 });
     solids.push({ x: x + 3, y: by - b.depth, w: b.img.width - 6, h: b.depth - 1 }); for (const [a, q, w, h] of b.lit) lights.push({ rect: [x + a, y + q, w, h] }); lights.push({ x: dx, y: by - 8, r: 42, c: '#ffcf7a' });
+    if (b.clock) clocks.push({ x: x + b.clock[0], y: y + b.clock[1], r: 7 });
     doors[id] = { x: dx, y: by + 6 }; spots.push({ kind: 'door', id, label: name, x: dx, y: by + 6, r: 15, hit: [x, y, b.img.width, b.img.height] });
     if (c.id) { const sx = Math.min(x + b.img.width - 14, dx + 36); add(N.post(c.color), sx, by + 13, { solid: [8, 4] }); spots.push({ kind: 'sign', id, label: 'Read the sign', x: sx, y: by + 20, r: 17, hit: [sx - 11, by - 12, 22, 26] }); }
   };
@@ -76,7 +77,7 @@ export function buildTown(careers) {
 
   const wet = (x, y) => { const tx = x >> 4, ty = y >> 4; return tx < 0 || ty < 0 || tx >= TW || ty >= TH || kinds[ty * TW + tx] === 'w'; };
   const areas = [['The dock', 36, 45, 5, 8], ['Town square', 28, 14, 21, 24], ['The lakefront', 0, 42, 76, 14], ['Exchange Square', 60, 26, 16, 14], ['Lily park', 60, 17, 16, 9], ['Bankside', 0, 0, 28, 20], ['Dealmakers\' Row', 49, 0, 27, 20], ['Careers Hall', 28, 0, 21, 14], ['Workshop Lane', 0, 20, 28, 22], ['Manor Green', 49, 20, 27, 22]];
-  return { id: 'town', w: W, h: H, ground, things, solids, spots, lights, doors, wet, spawn: { x: 38.5 * TILE, y: 25.4 * TILE + 8 }, outside: true,
+  return { id: 'town', w: W, h: H, ground, things, solids, spots, lights, clocks, doors, wet, spawn: { x: 38.5 * TILE, y: 25.4 * TILE + 8 }, outside: true,
     area: (x, y) => areas.find(([, a, b, w, h]) => x >= a * 16 && x < (a + w) * 16 && y >= b * 16 && y < (b + h) * 16)?.[0] ?? 'Capital City' };
 }
 export { dark };

@@ -8,6 +8,7 @@ import { buildRoom } from './rooms.js';
 import { townsfolk, HOST } from './folk.js';
 import { blocked, path, stride } from './nav.js';
 import { cat } from './nature.js';
+import { now as today, pretend, hourOf, hands } from './time.js';
 import { initAI, warmUp } from './ai.js';
 import { play } from './sound.js';
 import * as ui from './ui.js';
@@ -15,7 +16,7 @@ import * as exchange from './exchange.js';
 
 const $ = s => document.querySelector(s), cv = $('#world'), g = cv.getContext('2d', { alpha: false }), p = pen(g), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, ms)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-let S = 3, VW = 420, VH = 260, light = sheet(1, 1), world, town, folk = [], where = 'town', mode = 'title', player, near = null, route = [], goal = null, trip = null, busy = false, time = 0, minutes = 9 * 60, last = 0, run = false, held = false, pushUp = 0, ping = null, talkTo = null, areaName = '';
+let S = 3, VW = 420, VH = 260, light = sheet(1, 1), world, town, folk = [], where = 'town', mode = 'title', player, near = null, route = [], goal = null, trip = null, busy = false, time = 0, last = 0, run = false, held = false, pushUp = 0, ping = null, talkTo = null, areaName = '';
 const cam = { x: 0, y: 0 }, keys = new Set(), stick = { x: 0, y: 0 }, kitty = { x: 35.6 * TILE, y: 21.4 * TILE, img: [cat(0), cat(1)] };
 
 // Whole-number scaling keeps every pixel square and crisp.
@@ -133,6 +134,7 @@ function draw(dt) {
   g.translate(-cx, -cy);
   if (world.inside) { const { w, h, gap } = world.frame; p(-14, -14, w + 32, h + gap + 24, '#0f0a1e'); p(-18, -18, w + 36, h + gap + 22, '#2c2246'); p(-18, -18, w + 36, 1, '#3d3160'); p(-4, 40, 4, h - 36, '#4a3d70'); p(w, 40, 4, h - 36, '#4a3d70'); p(-4, h, w / 2 - 10, 5, '#4a3d70'); p(w / 2 + 14, h, w / 2 - 10, 5, '#4a3d70'); p(w / 2 - 18, h, 4, gap, '#4a3d70'); p(w / 2 + 14, h, 4, gap, '#4a3d70'); }
   const sx = Math.max(0, cx), sy = Math.max(0, cy), sw = Math.min(world.ground.width, cx + VW) - sx, sh = Math.min(world.ground.height, cy + VH) - sy; if (sw > 0 && sh > 0) g.drawImage(world.ground, sx, sy, sw, sh, sx, sy, sw, sh);
+  if (world.inside) { for (const c of world.clocks) hands(p, c, today()); const a = ambient(hourOf(today())); g.globalAlpha = (a[0] - 74) / 181; for (const v of world.views) g.drawImage(...v); g.globalAlpha = 1; if (a[0] < 250) { g.globalCompositeOperation = 'multiply'; for (const [x, y, w, h] of world.panes) p(x, y, w, h, `rgb(${a.map(Math.round)})`); g.globalCompositeOperation = 'source-over'; } }
   if (world.id === 'exchange') exchange.boards(p, time, calm);
   if (world.outside) for (let i = 0; i < 40; i++) { const q = (time * .22 + i * .37) % 1, a = Math.floor(time * .22 + i * .37), x = (i * 131 + a * 57) % world.w, y = 47.6 * TILE + (i * 71 + a * 31) % (8 * TILE); if (q < .5 && world.wet(x, y) && world.wet(x + 6, y)) p(x | 0, y | 0, q < .12 || q > .38 ? 3 : 6, 1, '#cdeef4'); }
   if (ping) { ping.t -= dt * 2.4; if (ping.t <= 0) ping = null; else { const r = 3 + (1 - ping.t) * 5 | 0, x = ping.x | 0, y = ping.y - 2 | 0; for (const [a, b] of [[-r, 0], [r, 0], [0, -r >> 1], [0, r >> 1]]) p(x + a - 1, y + b, 3, 1, '#fff'); } }
@@ -141,27 +143,27 @@ function draw(dt) {
   for (const c of ppl) { const im = c.sprite(time), x = Math.round(c.x - im.width / 2), y = Math.round(c.y - im.height + 1); list.push({ b: c.y, img: im, x, y, s: 7 }); }
   list.sort((a, b) => a.b - b.b); g.fillStyle = 'rgba(30,18,52,.28)';
   for (const o of list) { if (o.s) { g.fillStyle = 'rgba(30,18,52,.28)'; const m = Math.round(o.x + o.img.width / 2), y = Math.round(o.y + o.img.height) - 3; g.fillRect(m - o.s, y, o.s * 2, 3); g.fillRect(m - o.s + 2, y - 1, o.s * 2 - 4, 5); } g.drawImage(o.img, o.x, o.y); }
-  if (world.outside) shine(cx, cy);
+  if (world.outside) { for (const c of world.clocks) hands(p, c, today()); shine(cx, cy); }
   const bob = calm ? 0 : Math.round(Math.sin(time * 3.2) * 1.4);
   if (mode === 'walk') { for (const c of ppl) if (c !== player && Math.hypot(c.x - player.x, c.y - player.y) < (world.people?.length ? 90 : world.inside ? 400 : 120)) g.drawImage(bubble, Math.round(c.x) - 3, Math.round(c.y) - 45 + bob); for (const s of world.spots) if (s.mark) g.drawImage(MARK[s.mark], Math.round(s.mx) - 5, Math.round(s.my) + (s === near ? -bob : bob)); }
   if (talkTo?.thinking) { const x = Math.round(talkTo.x) - 7, y = Math.round(talkTo.y) - 40; for (let i = 0; i < 3; i++) p(x + i * 5, y + (Math.floor(time * 5) % 3 === i ? -2 : 0), 3, 3, '#fffaf0'); }
   g.setTransform(1, 0, 0, 1, 0, 0); if (mode === 'talk') { g.fillStyle = 'rgba(20,12,42,.3)'; g.fillRect(0, 0, VW, VH); }
 }
 function shine(cx, cy) {
-  const a = ambient(minutes / 60 % 24), dim = 1 - (a[0] + a[1] + a[2]) / 765; if (dim < .02) return; const q = light.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.fillStyle = `rgb(${a.map(Math.round)})`; q.fillRect(0, 0, VW, VH); q.globalCompositeOperation = 'lighter'; q.globalAlpha = Math.min(1, dim * 1.7);
+  const a = ambient(hourOf(today())), dim = 1 - (a[0] + a[1] + a[2]) / 765; if (dim < .02) return; const q = light.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.fillStyle = `rgb(${a.map(Math.round)})`; q.fillRect(0, 0, VW, VH); q.globalCompositeOperation = 'lighter'; q.globalAlpha = Math.min(1, dim * 1.7);
   for (const l of world.lights) { if (l.rect) { const [x, y, w, h] = l.rect; if (x < cx + VW && x + w > cx && y < cy + VH && y + h > cy) { q.fillStyle = '#ffdca0'; q.fillRect(x - cx, y - cy, w, h); } } else if (Math.abs(l.x - cx - VW / 2) < VW / 2 + l.r && Math.abs(l.y - cy - VH / 2) < VH / 2 + l.r + 30) q.drawImage(halo(l.r, l.c), l.x - cx - l.r, l.y - cy - l.r + 10); }
   q.globalAlpha = 1; g.globalCompositeOperation = 'multiply'; g.drawImage(light, cx, cy); g.globalCompositeOperation = 'source-over';
   if (dim > .35) for (let i = 0; i < 26; i++) { const x = (i * 173 % world.w) + Math.sin(time * .5 + i) * 18 | 0, y = (i * 97 % (44 * TILE)) + Math.cos(time * .4 + i * 2) * 12 | 0; if (Math.sin(time * 1.7 + i * 3) > 0) p(x, y, 1, 1, '#f4ff9c'); }
 }
 
 // --- frame -----------------------------------------------------------------------------------
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; let prev = 0, shown = '', frames = 0;
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; let prev = 0, shown = '', frames = 0;
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (!world || (document.hidden && frames)) return; frames++; time += dt; if (mode !== 'title') minutes += dt;
+  requestAnimationFrame(frame); const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (!world || (document.hidden && frames)) return; frames++; time += dt;
   if (mode === 'walk') walk(dt); else player.moving = false; if (world.outside) for (const f of folk) f.update(dt, mode === 'title' ? { x: -99, y: -99 } : player, f === talkTo || ui.isOpen());
   if (mode === 'walk') for (const r of [world.rep, ...(world.people ?? [])]) if (r && (r === world.rep || Math.hypot(player.x - r.x, player.y - r.y) < 60)) { const dx = player.x - r.x, dy = player.y - r.y; r.dir = Math.abs(dx) > Math.abs(dy) * 1.4 ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up'; }
   aimCamera(false, dt); draw(dt);
-  const m = Math.floor(minutes / 10) * 10, h = Math.floor(m / 60) % 24, clock = `${DAYS[Math.floor(m / 1440) % 7]} ${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`, place = world.area(player.x, player.y); if (clock + place !== shown) { shown = clock + place; ui.clock(clock, h < 6 || h >= 19, place); if (place !== areaName && mode === 'walk' && (world.outside || world.people?.length) && areaName) ui.areaCard(place); areaName = place; }
+  const d = today(), h = d.getHours(), clock = `${DAYS[d.getDay()]} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`, place = world.area(player.x, player.y); if (clock + place !== shown) { shown = clock + place; ui.clock(clock, h < 6 || h >= 19, place); if (place !== areaName && mode === 'walk' && (world.outside || world.people?.length) && areaName) ui.areaCard(place); areaName = place; }
   const act = $('#act'), show = near && mode === 'walk' && !ui.isOpen() && !busy; act.hidden = !show; if (show) { const s = near, t = s.kind === 'door' ? 'Enter ' + s.label : s.kind === 'rep' || s.kind === 'folk' || s.kind === 'host' ? 'Talk to ' + s.label : s.label; if (act.dataset.k !== t) { act.dataset.k = t; act.innerHTML = `<kbd>E</kbd>${ui.esc(t)}`; } }
   const w = $('#going'), on = !!(trip && route.length && mode === 'walk'); w.hidden = !on; if (on && w.dataset.k !== trip.id) { w.dataset.k = trip.id; w.textContent = `Walking to ${trip.label}`; }
   const hv = $('#hero-view'); if (hv && mode === 'title') { const q = hv.getContext('2d'), was = player.dir; player.dir = ['down', 'down', 'right', 'up', 'left'][Math.floor(time / 1.1) % 5]; player.moving = !calm; player.step += dt * 60; q.clearRect(0, 0, 24, 32); q.drawImage(player.sprite(time), 1, 1); player.dir = was; player.moving = false; }
@@ -171,4 +173,4 @@ try {
   await loadCareers(); await Promise.race([Promise.all([document.fonts.load('20px "Jersey 20"'), document.fonts.load('20px VT323')]), wait(1500)]); initAI().then(() => ui.hud(where));
   player = createCharacter(heroLook(state.hero ?? { skin: '#e0a878', hair: 'part', hairColor: '#3d2619', outfit: 'suit', coat: '#26345e' })); size(); town = buildTown(careers); folk = townsfolk(town); ui.initUI(game); setWorld(town, town.spawn); ui.title(); aimCamera(true); requestAnimationFrame(frame); $('#loading').remove();
 } catch (e) { console.error(e); $('#loading').innerHTML = `<p>The town couldn't load.</p><small>${ui.esc(e.message)}. Reload the page. If you opened the file directly, start the server instead (see README).</small>`; }
-globalThis.__game = { game, go: k => { const s = spotsNow().find(x => x.kind === k || x.id === k); if (s) go(s); return !!s; }, get near() { return near; }, get pos() { return { x: player.x, y: player.y, where, mode }; }, get world() { return world; }, put(x, y) { player.x = x; player.y = y; route = []; }, hour(h) { minutes = h * 60; }, view: () => [VW, VH, S], check() { const w = world, bad = []; for (const s of w.spots) { const r = path(w, w.spawn, s), e = r?.at(-1); if (blocked(w, s.x, s.y) || !e || Math.hypot(e.x - s.x, e.y - s.y) > 3) bad.push([s.kind, s.id ?? s.i ?? s.label, s.x | 0, s.y | 0]); } return bad; } };
+globalThis.__game = { game, go: k => { const s = spotsNow().find(x => x.kind === k || x.id === k); if (s) go(s); return !!s; }, get near() { return near; }, get pos() { return { x: player.x, y: player.y, where, mode }; }, get world() { return world; }, put(x, y) { player.x = x; player.y = y; route = []; }, hour: pretend, view: () => [VW, VH, S], check() { const w = world, bad = []; for (const s of w.spots) { const r = path(w, w.spawn, s), e = r?.at(-1); if (blocked(w, s.x, s.y) || !e || Math.hypot(e.x - s.x, e.y - s.y) > 3) bad.push([s.kind, s.id ?? s.i ?? s.label, s.x | 0, s.y | 0]); } return bad; } };

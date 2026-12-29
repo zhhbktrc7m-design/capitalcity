@@ -1,9 +1,11 @@
 // Interiors: one room per career plus the Careers Hall. A room is a wall, a floor and a list of props.
 import { canvas, paint, outline, pen, dark, lite, mix, hash, textWidth } from './px.js';
 
-const GAP = 22;
+const GAP = 22, ZONES = { NYC: 'America/New_York', LDN: 'Europe/London' };
 const O = (w, h, fn) => outline(paint(w, h, fn));
 const wood = '#a86a40';
+// The same skyline as HANG.pane, seen by day.
+const skyline = (() => { let s; return () => s ??= paint(50, 30, p => { p(0, 0, 50, 30, '#9fd6f2'); p(6, 5, 12, 2, '#e9f7ff'); p(31, 8, 10, 2, '#e9f7ff'); for (let i = 0; i < 11; i++) { const h = 8 + hash(i, 3) * 18 | 0; p(1 + i * 4.4 | 0, 30 - h, 4, h, i % 2 ? '#7f9cc9' : '#6d89ba'); for (let k = 0; k < h - 3; k += 4) p(2 + i * 4.4 | 0, 32 - h + k, 1, 1, '#d6ebfb'); } p(0, 0, 50, 1, '#a9bdf0'); p(24, 0, 2, 30, '#56649c'); }); })();
 const face = (p, x, y, w, h, c) => { p(x, y, w, h, c); p(x, y, w, 1, lite(c, .35)); p(x, y + h - 2, w, 2, dark(c, .35)); p(x + w - 1, y, 1, h, dark(c, .25)); };
 const screen = (p, x, y, w, h, c, kind = 'line') => { p(x, y, w, h, '#2a2c48'); p(x + 1, y + 1, w - 2, h - 2, '#142340'); if (kind === 'bars') for (let i = 0; i < (w - 6) / 5; i++) { const b = 3 + hash(i, w, h) * (h - 8) | 0; p(x + 3 + i * 5, y + h - 2 - b, 3, b, i % 3 ? c : '#ffd15c'); } else if (kind === 'bell') { let q; for (let i = 0; i < w - 4; i++) { const u = (i - (w - 4) / 2) / (w / 6), v = y + h - 3 - Math.round((h - 6) * Math.exp(-u * u / 2)); if (q != null) p.line(x + 1 + i, q, x + 2 + i, v, c); q = v; } } else { let v = h * .7, q = y + v | 0; for (let i = 2; i < w - 4; i += 3) { v = Math.max(3, Math.min(h - 4, v + (hash(i, w) - .58) * 7)); const n = y + v | 0; p.line(x + i, q, x + i + 3, n, c); q = n; } } };
 
@@ -49,7 +51,7 @@ const HANG = {
   chart: (p, x, y, c, k, w = 44) => { p(x - 1, y - 1, w + 2, 28, '#4a4a68'); screen(p, x, y, w, 26, c, k); },
   frame: (p, x, y, a, b) => { p(x, y, 24, 20, '#c08a3c'); p(x + 2, y + 2, 20, 16, a); p(x + 2, y + 11, 20, 7, b); p(x + 6, y + 6, 4, 4, '#fff1c4'); },
   face: (p, x, y, s, h, c) => { p(x, y, 18, 22, '#c08a3c'); p(x + 2, y + 2, 14, 18, '#5b7a6a'); p(x + 6, y + 6, 6, 6, s); p(x + 5, y + 4, 8, 3, h); p(x + 4, y + 13, 10, 7, c); },
-  clock: (p, x, y, lab, h) => { p.disc(x + 7, y + 7, 7, '#3a3050'); p.disc(x + 7, y + 7, 6, '#fffaf0'); p.line(x + 7, y + 7, x + 7, y + 3, '#3a3050'); p.line(x + 7, y + 7, x + 7 + h, y + 8, '#c03a50'); if (lab) p.text(lab, x + 7 - (textWidth(lab) >> 1), y + 16, '#dfe6ff'); },
+  clock: (p, x, y, lab) => { p.disc(x + 7, y + 7, 7, '#3a3050'); p.disc(x + 7, y + 7, 6, '#fffaf0'); if (lab) p.text(lab, x + 7 - (textWidth(lab) >> 1), y + 16, '#dfe6ff'); },
   vault: (p, x, y) => { p.disc(x + 22, y + 22, 22, '#6b4322'); p.disc(x + 22, y + 22, 20, '#d9a45a'); p.disc(x + 22, y + 22, 16, '#b07a36'); p.disc(x + 22, y + 22, 13, '#e0b46a'); for (let a = 0; a < 8; a++) { const u = Math.cos(a * Math.PI / 4), v = Math.sin(a * Math.PI / 4); p(x + 21 + u * 18 | 0, y + 21 + v * 18 | 0, 2, 2, '#fff0c4'); p.line(x + 22, y + 22, x + 22 + u * 9 | 0, y + 22 + v * 9 | 0, '#6b4322'); } p.disc(x + 22, y + 22, 3, '#6b4322'); },
   stars: (p, x, y) => { p(x, y, 60, 32, '#c08a3c'); p(x + 2, y + 2, 56, 28, '#1b1640'); const s = [[8, 8], [18, 14], [27, 9], [36, 18], [47, 11], [52, 22], [14, 24]]; s.forEach(([a, b], i) => { if (i && i < 6) p.line(x + s[i - 1][0], y + s[i - 1][1], x + a, y + b, '#5a4aa0'); }); s.forEach(([a, b]) => { p(x + a - 1, y + b, 3, 1, '#ffe39a'); p(x + a, y + b - 1, 1, 3, '#ffe39a'); }); },
   tools: (p, x, y) => { p(x, y, 48, 24, '#8a5a3c'); p(x + 1, y + 1, 46, 22, '#a8744a'); p(x + 6, y + 4, 8, 4, '#c3c7da'); p(x + 9, y + 8, 2, 11, '#5a3a30'); p(x + 20, y + 4, 2, 14, '#c3c7da'); p(x + 18, y + 3, 6, 3, '#c3c7da'); p(x + 31, y + 4, 10, 2, '#c3c7da'); p(x + 35, y + 6, 2, 12, '#e8586b'); },
@@ -69,11 +71,11 @@ const FLOORS = {
 // p: props [name, left, floor y of its front edge, ...args]   w: wall items   rep: where the guide stands   notes: field note spots
 const ROOMS = {
   forecast: c => ({ wall: ['#dff0e6', '#2f8f86'], floor: ['carpet', '#4f9f98', '#5cb0a7'], rug: [92, 84, 88, 40, '#f4e6c4', c.color],
-    w: [['chart', 100, 9, '#7ef0cf', 'line', 72], ['chart', 30, 10, c.color, 'bars'], ['window', 196, 11], ['clock', 236, 12, '', 3]],
+    w: [['chart', 100, 9, '#7ef0cf', 'line', 72], ['chart', 30, 10, c.color, 'bars'], ['window', 196, 11], ['clock', 236, 12]],
     p: [['desk', 113, 78, '#a86a40'], ['desk', 12, 80, '#c4935c', c.color], ['chair', 26, 100, '#2f8f86'], ['desk', 12, 134, '#c4935c', '#ffd15c'], ['chair', 26, 154, '#2f8f86'], ['easel', 196, 80, c.color, 'bridge'], ['cabinet', 244, 72], ['cabinet', 244, 104], ['table', 190, 136, 64, '#c4935c'], ['plant', 4, 40], ['plant', 246, 158], ['lectern', 76, 146, c.color]],
     rep: [136, 47], ask: [136, 91], notes: [[215, 90], [222, 146], [35, 112]], trial: [91, 156] }),
   skyline: c => ({ wall: ['#39458a', '#1c2552'], floor: ['tile', '#5a669f', '#4b568e'], rug: [70, 96, 132, 52, '#27336b', '#ffd15c'],
-    w: [['pane', 10, 7], ['pane', 66, 7], ['clock', 128, 7, 'NYC', 3], ['clock', 154, 7, 'LDN', -3], ['pane', 188, 7]],
+    w: [['pane', 10, 7], ['pane', 66, 7], ['clock', 128, 7, 'NYC'], ['clock', 154, 7, 'LDN'], ['pane', 188, 7]],
     p: [['table', 86, 126, 100, '#7a4a38'], ['chair', 92, 92, '#c03a50'], ['chair', 128, 92, '#c03a50'], ['chair', 164, 92, '#c03a50'], ['desk', 8, 82, '#4a4f86', '#ffd15c'], ['desk', 8, 128, '#4a4f86', '#7ef0ff'], ['printer', 236, 60], ['coffee', 208, 60], ['easel', 226, 118, c.color, 'org'], ['plant', 2, 158], ['lectern', 226, 156, c.color], ['cabinet', 60, 54, '#6b76b8']],
     rep: [136, 66], ask: [116, 74], notes: [[245, 126], [222, 70], [31, 138]], trial: [220, 158], open: 1 }),
   vault: c => ({ wall: ['#f1e4cc', '#8a5638'], floor: ['marble', '#e9dfd0', '#d3c4b4'], rug: [116, 70, 40, 90, '#b0483c', '#ffd15c'],
@@ -81,7 +83,7 @@ const ROOMS = {
     p: [['counter', 8, 74, 78, '#9b5f38'], ['counter', 188, 74, 78, '#9b5f38'], ['desk', 14, 128, '#8a5030', '#ffd15c'], ['chair', 28, 148, '#7a4524'], ['ropes', 198, 112], ['shelf', 220, 152, '#8a5030', 4], ['plant', 2, 40], ['plant', 246, 40], ['lectern', 176, 152, c.color]],
     rep: [136, 62], ask: [136, 88], notes: [[47, 84], [242, 160], [70, 122]], trial: [166, 152], open: 1 }),
   observatory: c => ({ wall: ['#4a3a86', '#2c2158'], floor: ['plank', '#8a6248', '#946b50'], rug: [88, 78, 96, 56, '#5a3aa6', '#ffd968'],
-    w: [['stars', 106, 6], ['chart', 36, 9, '#ffd968', 'line'], ['lamp', 92, 14], ['lamp', 174, 14], ['window', 200, 10, '#2b2a66']],
+    w: [['stars', 106, 6], ['chart', 36, 9, '#ffd968', 'line'], ['lamp', 92, 14], ['lamp', 174, 14], ['window', 200, 10]],
     p: [['telescope', 200, 88], ['shelf', 4, 56, '#6b3f7a', 2], ['shelf', 4, 108, '#6b3f7a', 7], ['desk', 14, 152, '#8a5638', '#ffd968'], ['globe', 64, 58], ['easel', 226, 144, c.color, 'curve'], ['plant', 178, 44, '#7a55cf'], ['lectern', 188, 156, c.color]],
     rep: [136, 72], ask: [136, 98], notes: [[226, 98], [58, 92], [218, 146]], trial: [180, 154], open: 1 }),
   foundry: c => ({ wall: ['#a85a4a', '#5a3038'], brick: 1, floor: ['slab', '#8f8798', '#9b93a3'], rug: [92, 86, 88, 46, '#4a3a58', c.color],
@@ -105,7 +107,7 @@ const ROOMS = {
     people: [[228, 68], [104, 66], [370, 62], [206, 138], [104, 150]],
     stations: [['market', 'Read the market board', [178, 112], 26, [146, 54, 58, 46]], ['market', 'Read the market board', [280, 112], 26, [254, 54, 58, 46]], ['research', 'Research a company', [40, 116], 22, [14, 68, 54, 38]], ['research', 'Research a company', [104, 116], 22, [78, 68, 54, 38]], ['research', 'Research a company', [40, 162], 20, [14, 114, 54, 38]], ['trade', 'Open your portfolio', [354, 116], 22, [328, 68, 54, 38]], ['trade', 'Open your portfolio', [418, 116], 22, [392, 68, 54, 38]], ['trade', 'Open your portfolio', [354, 162], 20, [328, 114, 54, 38]], ['trade', 'Open your portfolio', [418, 162], 20, [392, 114, 54, 38]], ['learn', 'Learn how markets work', [198, 180], 20, [160, 148, 30, 36]]] }),
   hall: () => ({ wall: ['#f6dfb8', '#a8433f'], floor: ['check', '#e6d3b4', '#d6bf9c'], rug: [116, 60, 40, 102, '#a8433f', '#ffd15c'],
-    w: [['window', 20, 10], ['window', 60, 10], ['clock', 128, 6, '', 4], ['window', 186, 10], ['window', 226, 10], ['banner', 136, 28, 'WELCOME', '#7a2f2c']],
+    w: [['window', 20, 10], ['window', 60, 10], ['clock', 128, 6], ['window', 186, 10], ['window', 226, 10], ['banner', 136, 28, 'WELCOME', '#7a2f2c']],
     p: [['kiosk', 28, 78, ['#1fb8a6', '#3f6df0', '#d9772b', '#8a5be8', '#ef4f7b']], ['kiosk', 72, 78, ['#2f9e5b', '#17a7e0', '#ef4f7b', '#ffd15c', '#3f6df0']], ['shelf', 176, 68, '#8a5638', 3], ['shelf', 220, 68, '#8a5638', 9], ['counter', 14, 134, 72, '#6d4bc0'], ['sofa', 194, 132, '#c94470'], ['plant', 2, 44], ['plant', 92, 158], ['plant', 158, 158]] })
 };
 
@@ -143,5 +145,7 @@ export function buildRoom(env, c, host, crowd = []) {
   }
   spots.push({ kind: 'exit', label: 'Go outside', x: W / 2, y: H + 8, r: 13, hit: [W / 2 - 14, H - 4, 28, GAP + 4] });
   const wet = (x, y) => x < 5 || x >= W - 5 || y >= H + GAP - 2 || (y >= H - 1 && (x < W / 2 - 9 || x > W / 2 + 9));
-  return { id: c?.id ?? env, people: r.stations ? crowd : [], w: W, h: H + GAP, ground, things, solids, spots, lights, wet, rep, inside: true, frame: { w: W, h: H, gap: GAP }, spawn: { x: W / 2, y: H - 6 }, area: r.stations ? x => x < 140 ? 'Research Department' : x > 316 ? 'Paper Trading Floor' : 'Main Market Floor' : () => c ? c.place : 'Careers Hall' };
+  // Clock hands and evening light are drawn live, over the painted wall.
+  const hung = k => r.w.filter(w => w[0] === k), clocks = hung('clock').map(([, x, y, lab]) => ({ x: x + 7, y: y + 7, r: 4.6, zone: ZONES[lab] })), panes = hung('window').map(([, x, y]) => [x + 2, y + 2, 22, 18]), views = hung('pane').map(([, x, y]) => [skyline(), x, y]);
+  return { clocks, panes, views, id: c?.id ?? env, people: r.stations ? crowd : [], w: W, h: H + GAP, ground, things, solids, spots, lights, wet, rep, inside: true, frame: { w: W, h: H, gap: GAP }, spawn: { x: W / 2, y: H - 6 }, area: r.stations ? x => x < 140 ? 'Research Department' : x > 316 ? 'Paper Trading Floor' : 'Main Market Floor' : () => c ? c.place : 'Careers Hall' };
 }
