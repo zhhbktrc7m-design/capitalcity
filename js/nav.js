@@ -4,7 +4,13 @@ export function blocked(w, x, y) {
   if (x < 6 || y < 8 || x > w.w - 6 || y > w.h - 1 || w.wet(x - 4, y) || w.wet(x + 4, y) || w.wet(x, y - 4)) return true;
   for (const s of w.solids) if (x + 5 > s.x && x - 5 < s.x + s.w && y > s.y && y - 5 < s.y + s.h) return true; return false;
 }
-const clear = (w, a, b) => { const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3); for (let i = 1; i <= n; i++) if (blocked(w, a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n)) return false; return true; };
+const clear = (w, a, b) => { const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)); for (let i = 1; i <= n; i++) if (blocked(w, a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n)) return false; return true; };
+// One step along a planned route: straight on if possible, else around the corner it clipped. Says how far it got.
+export function stride(w, p, mx, my) {
+  const s = Math.hypot(mx, my), a = Math.atan2(my, mx);
+  for (const turn of [0, .5, -.5, 1, -1, 1.7, -1.7]) { const x = p.x + Math.cos(a + turn) * s, y = p.y + Math.sin(a + turn) * s; if (!blocked(w, x, y)) { p.x = x; p.y = y; return s; } }
+  return 0;
+}
 export function path(w, from, to) {
   const gw = Math.ceil(w.w / C), gh = Math.ceil(w.h / C), grid = w.grid ??= new Int8Array(gw * gh).fill(-1);
   const open = i => { if (grid[i] < 0) grid[i] = blocked(w, i % gw * C + 4, (i / gw | 0) * C + 6) ? 0 : 1; return grid[i]; };

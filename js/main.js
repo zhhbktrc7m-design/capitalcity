@@ -6,7 +6,7 @@ import { canvas as sheet, paint, pen, outline } from './px.js';
 import { buildTown, TILE } from './town.js';
 import { buildRoom } from './rooms.js';
 import { townsfolk, HOST } from './folk.js';
-import { blocked, path } from './nav.js';
+import { blocked, path, stride } from './nav.js';
 import { cat } from './nature.js';
 import { initAI, warmUp } from './ai.js';
 import { play } from './sound.js';
@@ -95,12 +95,13 @@ $('#act').onclick = () => near && interact(near);
 function walk(dt) {
   if (!busy && !ui.isOpen()) follow();
   let dx = stick.x, dy = stick.y; for (const k of keys) { dx += MOVE[k][0]; dy += MOVE[k][1]; } if (ui.isOpen() || busy) { dx = dy = 0; } const free = !!(dx || dy);
-  if (!free && !ui.isOpen() && !busy && route.length) { dx = route[0].x - player.x; dy = route[0].y - player.y; if (Math.hypot(dx, dy) < 1.5) { route.shift(); if (!route.length && goal) return interact(goal); dx = dy = 0; if (route.length) { dx = route[0].x - player.x; dy = route[0].y - player.y; } } }
+  if (!free && !ui.isOpen() && !busy && route.length) { dx = route[0].x - player.x; dy = route[0].y - player.y; if (Math.hypot(dx, dy) < .1) { route.shift(); if (!route.length && goal) return interact(goal); dx = dy = 0; if (route.length) { dx = route[0].x - player.x; dy = route[0].y - player.y; } } }
   const d = Math.hypot(dx, dy); player.moving = d > 0;
   if (d) {
     const pace = (trip ? 2.1 : run ? 1.6 : 1) * (free ? Math.min(1, Math.max(.45, d)) : 1) * 88 * dt, s = route.length && !free ? Math.min(pace, d) : pace, mx = dx / d * s, my = dy / d * s, ox = player.x, oy = player.y;
-    if (!blocked(world, player.x + mx, player.y)) player.x += mx; else if (free && !my) for (const n of [-1, 1]) if (!blocked(world, player.x + mx, player.y + n * 5)) { player.y += n * s * .7; break; }
-    if (!blocked(world, player.x, player.y + my)) player.y += my; else if (free && !mx) for (const n of [-1, 1]) if (!blocked(world, player.x + n * 5, player.y + my)) { player.x += n * s * .7; break; }
+    if (!free) stride(world, player, mx, my);
+    else { if (!blocked(world, player.x + mx, player.y)) player.x += mx; else if (!my) for (const n of [-1, 1]) if (!blocked(world, player.x + mx, player.y + n * 5)) { player.y += n * s * .7; break; }
+    if (!blocked(world, player.x, player.y + my)) player.y += my; else if (!mx) for (const n of [-1, 1]) if (!blocked(world, player.x + n * 5, player.y + my)) { player.x += n * s * .7; break; } }
     const gone = Math.hypot(player.x - ox, player.y - oy); if (!free && gone < s * .1) { route = []; goal = trip = null; } const b = Math.floor(player.step / 18); player.step += Math.max(gone, .2); if (Math.floor(player.step / 18) !== b) play('step');
     player.dir = Math.abs(dx) > Math.abs(dy) * 1.05 ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
   }
