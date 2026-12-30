@@ -1,8 +1,10 @@
 // Collision and path finding on an 8px grid, shared by the player and the townsfolk.
 const C = 8;
+function file(w) { const m = new Map(); m.n = w.solids.length; for (const s of w.solids) for (let v = Math.floor((s.y - 8) / 64); v <= s.y + s.h + 8 >> 6; v++) for (let u = Math.floor((s.x - 8) / 64); u <= s.x + s.w + 8 >> 6; u++) { const k = v * 4096 + u; if (!m.has(k)) m.set(k, []); m.get(k).push(s); } return m; }
 export function blocked(w, x, y) {
   if (x < 6 || y < 8 || x > w.w - 6 || y > w.h - 1 || w.wet(x - 4, y) || w.wet(x + 4, y) || w.wet(x, y - 4)) return true;
-  for (const s of w.solids) if (x + 5 > s.x && x - 5 < s.x + s.w && y > s.y && y - 5 < s.y + s.h) return true; return false;
+  // Solid things are filed by 64px square, so a map can hold thousands of them.
+  const near = w.near?.n === w.solids.length ? w.near : (w.near = file(w)); for (const s of near.get((y >> 6) * 4096 + (x >> 6)) ?? []) if (x + 5 > s.x && x - 5 < s.x + s.w && y > s.y && y - 5 < s.y + s.h) return true; return false;
 }
 const clear = (w, a, b) => { const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)); for (let i = 1; i <= n; i++) if (blocked(w, a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n)) return false; return true; };
 // One step along a planned route: straight on if possible, else around the corner it clipped. Says how far it got.

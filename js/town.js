@@ -2,6 +2,7 @@
 import { canvas, hash, dark, lite, pen } from './px.js';
 import { building } from './buildings.js';
 import * as N from './nature.js';
+import { plant } from './garden.js';
 
 export const TILE = 16;
 const TW = 76, TH = 56, W = TW * TILE, H = TH * TILE;
@@ -48,12 +49,12 @@ function paintGround() {
   }
   g.putImageData(im, 0, 0);
   const p = pen(g); for (let n = 0; n < 260; n++) { const x = hash(n, 11) * W | 0, y = hash(n, 12) * H | 0; if (K[y * W + x] === 'g') { const f = ['#fff3c4', '#ff9dbb', '#ffffff', '#ffd15c'][n % 4]; p(x, y - 1, 1, 3, f); p(x - 1, y, 3, 1, f); p(x, y, 1, 1, '#e8963c'); } }
-  return { c, kinds };
+  return { c, kinds, lawn: Uint8Array.from(K, k => k === 'g') };
 }
 
 let cached;
 export function buildTown(careers) {
-  const { c: ground, kinds } = cached ??= paintGround(), things = [], solids = [], spots = [], lights = [], clocks = [], doors = {};
+  const { c: ground, kinds, lawn } = cached ??= paintGround(), things = [], solids = [], spots = [], lights = [], clocks = [], doors = {};
   const add = (img, cx, by, o = {}) => { const t = { img, x: Math.round(cx - img.width / 2), y: Math.round(by - img.height), base: by + (o.lift ?? 0), ...o }; things.push(t); if (o.solid) { const [w, h] = o.solid; solids.push({ x: cx - w / 2, y: by - h, w, h }); } return t; };
   const house = (env, c, [tx, ty], id, name) => {
     const b = building(env, c), cx = tx * TILE, by = ty * TILE + 10, x = Math.round(cx - b.img.width / 2), y = by - b.img.height, dx = x + b.door; things.push({ img: b.img, x, y, base: by - 4 });
@@ -66,7 +67,7 @@ export function buildTown(careers) {
   house('hall', {}, [38.5, 13], 'hall', 'Careers Hall');
   house('exchange', {}, [67, 34], 'exchange', 'The Stock Exchange');
 
-  house('station', {}, [10, 24], 'city', 'SandP City Station');
+  house('station', {}, [10, 24], 'city', 'S&P City Station');
 
   // Plaza
   const game = (id, label, x, y, hit) => spots.push({ kind: 'game', id, label, x: x * TILE, y: y * TILE, r: 20, hit });
@@ -93,7 +94,10 @@ export function buildTown(careers) {
   spots.push({ kind: 'view', label: 'Look at the lake', x: 38.5 * TILE, y: 52.4 * TILE, r: 18, hit: [38.5 * TILE - 20, 51.6 * TILE, 40, 20] });
   add(N.post('#ffd15c'), 41.6 * TILE, 39.6 * TILE, { solid: [8, 4] }); spots.push({ kind: 'sign', id: 'town', label: 'Read the sign', x: 41.6 * TILE, y: 39.6 * TILE + 8, r: 18, hit: [41.6 * TILE - 11, 39.6 * TILE - 24, 22, 28] });
 
+
   const wet = (x, y) => { const tx = x >> 4, ty = y >> 4; return tx < 0 || ty < 0 || tx >= TW || ty >= TH || kinds[ty * TW + tx] === 'w'; };
+  // Everything green grows into the open grass that is left.
+  plant({ w: W, h: H, g: ground.getContext('2d'), add, things, spots, lights, solids, seed: 7, thick: 1.3, water: wet, ponds: 1, parks: 2, solo: 13, lanterns: 34, grass: (x, y) => x >= 0 && y >= 0 && x < W && y < H && lawn[(y | 0) * W + (x | 0)] === 1 });
   const areas = [['The dock', 36, 45, 5, 8], ['Town square', 28, 14, 21, 24], ['The lakefront', 0, 42, 76, 14], ['Exchange Square', 60, 26, 16, 14], ['Lily park', 60, 17, 16, 9], ['Bankside', 0, 0, 28, 20], ['Dealmakers\' Row', 49, 0, 27, 20], ['Careers Hall', 28, 0, 21, 14], ['Workshop Lane', 0, 20, 28, 22], ['Manor Green', 49, 20, 27, 22]];
   return { id: 'town', w: W, h: H, ground, things, solids, spots, lights, clocks, doors, wet, spawn: { x: 38.5 * TILE, y: 25.4 * TILE + 8 }, outside: true,
     area: (x, y) => areas.find(([, a, b, w, h]) => x >= a * 16 && x < (a + w) * 16 && y >= b * 16 && y < (b + h) * 16)?.[0] ?? 'Capital City' };

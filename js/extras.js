@@ -1,6 +1,7 @@
 // Hidden things: lost pennies, the wishing fountain, the duck, and two secret codes. Nothing here is needed to play.
 import { say, toast, panel, closePanel, esc } from './ui.js';
 import { play } from './sound.js';
+import { blocked } from './nav.js';
 import * as exchange from './exchange.js';
 
 const KEY = 'capital-city-extras', s = { pennies: [], coins: 0 }; try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (Array.isArray(o.pennies)) s.pennies = [...new Set(o.pennies.filter(n => Number.isInteger(n) && n >= 0 && n < 12))]; if (Number.isFinite(o.coins)) s.coins = o.coins; } catch { /* private mode */ }
@@ -19,18 +20,21 @@ const FACTS = [
   ['A dollar a day', 'Save $1 a day and you have $365 after a year, before it earns anything at all.'],
   ['Wants and needs', 'Waiting a day before buying something you want is free, and it stops a lot of purchases you would regret.']
 ];
-// Where the pennies lie, in tiles: the first six in the town, the rest in SandP City, measured from its square.
+// Where the pennies lie, in tiles: the first six in the town, the rest in S&P City, measured from its square.
 const LIE = [[3, 24], [73, 25], [40, 50], [48, 9], [17, 31], [73, 43]], CITY = [[-19, -9], [20, 8], [-40, -40], [42, 24], [-45, 52], [60, -40]];
 export function scatter(w) {
   if (w.pennied) return; w.pennied = true; const l = w.id === 'town' ? LIE.map(([x, y], i) => [i, x * 16, y * 16]) : CITY.map(([x, y], i) => [i + 6, w.centre.x + x * 16, w.centre.y + y * 16]);
-  for (const [n, x, y] of l) if (!s.pennies.includes(n)) w.spots.push({ kind: 'penny', n, label: 'Pick up the penny', x, y, r: 15, hit: [x - 8, y - 10, 16, 16] });
+  // A penny that would land in or behind something rolls to the nearest open ground.
+  const free = (x, y) => !blocked(w, x, y) && ![[-9, 0], [9, 0], [0, -9], [0, 9]].some(([a, b]) => blocked(w, x + a, y + b)) && !w.things.some(t => t.base > y && x > t.x - 5 && x < t.x + (t.w ?? t.img.width) + 5 && y > t.y - 5 && y < t.y + (t.h ?? t.img.height) + 5);
+  const roll = (x, y) => { for (let r = 0; r < 200; r += 8) for (let a = 0; a < 12; a++) { const u = Math.round(x + Math.cos(a / 1.91) * r), v = Math.round(y + Math.sin(a / 1.91) * r); if (free(u, v)) return [u, v]; } return [x, y]; };
+  for (const [n, a, b] of l) if (!s.pennies.includes(n)) { const [x, y] = roll(a, b); w.spots.push({ kind: 'penny', n, label: 'Pick up the penny', x, y, r: 15, hit: [x - 8, y - 10, 16, 16] }); }
 }
 export const allFound = () => s.pennies.length === 12;
 export function pickUp(w, spot, end) {
   const at = w.spots.indexOf(spot); if (at < 0) return end(); w.spots.splice(at, 1); if (!s.pennies.includes(spot.n)) s.pennies.push(spot.n); save(); play('right'); const [t, m] = FACTS[spot.n], left = 12 - s.pennies.length;
   say({ name: t, sub: left ? `Lost penny ${s.pennies.length} of 12` : 'That was the last penny', color: '#c9743a', text: m + (left ? '' : ' The town cat has noticed you. It thinks you are lucky, and it is going to follow you around town.'), options: [{ label: left ? 'Pocket it' : 'Hello, cat', act: end }] });
 }
-export function jar() { panel(`<h2>Lost pennies</h2><p class="lead">${s.pennies.length} of 12 found. Six are in Capital City and six are in SandP City. Look for a small glint on the ground.</p>${s.pennies.map(n => `<h3>${esc(FACTS[n][0])}</h3><p>${esc(FACTS[n][1])}</p>`).join('')}<div class="row"><button class="go" data-do="close">Keep looking</button></div>`, { cls: 'card', color: '#c9743a' }); }
+export function jar() { panel(`<h2>Lost pennies</h2><p class="lead">${s.pennies.length} of 12 found. Six are in Capital City and six are in S&P City. Look for a small glint on the ground.</p>${s.pennies.map(n => `<h3>${esc(FACTS[n][0])}</h3><p>${esc(FACTS[n][1])}</p>`).join('')}<div class="row"><button class="go" data-do="close">Keep looking</button></div>`, { cls: 'card', color: '#c9743a' }); }
 export const found = () => s.pennies.length;
 
 const WISH = ['Plop. The fountain is now one coin richer than it was, which is how most savings start.', 'Plop. You wish for a million dollars. The fountain suggests starting with ten.', 'Plop. That coin was a cost. If the wish comes true, it was an investment.', 'Plop. You wish to buy low and sell high. So did everyone else who stood here.', 'Plop. A fish swims past and checks the date on your coin.', 'Plop. Somewhere, an accountant writes this down.'];

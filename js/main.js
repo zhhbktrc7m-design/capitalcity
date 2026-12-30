@@ -39,7 +39,7 @@ async function fade(title, color, swap) {
   if (busy) return; busy = true; keys.clear(); const c = $('#curtain'); c.innerHTML = title ? `<p style="--c:${color}">${ui.esc(title)}</p>` : ''; c.className = 'shut'; await wait(calm ? 40 : 260);
   try { swap(); } finally { await wait(calm ? 40 : title ? 520 : 120); c.className = 'open'; busy = false; }
 }
-const PLACES = { hall: 'Careers Hall', exchange: 'The Stock Exchange', city: 'SandP City' };
+const PLACES = { hall: 'Careers Hall', exchange: 'The Stock Exchange', city: 'S&P City' };
 const enter = async id => { if (id === 'city') { if (busy) return; busy = true; try { await city.load(); } catch { ui.toast('The train is late. Check your connection and try again'); return; } finally { busy = false; } } return fade(PLACES[id] ?? career(id).place, career(id)?.color ?? (id === 'city' ? '#4a6fc0' : '#d9684a'), () => { play('door'); where = id; if (career(id)) warmUp(id); if (id === 'exchange') exchange.refresh(); const room = makeRoom(id); setWorld(room, room.spawn); player.dir = 'up'; ui.hud(where); }); };
 city.setTaxi((s, name) => fade('Taxi to ' + name, '#ffc84a', () => { play('travel'); Object.assign(player, { x: s.x, y: s.y + (s.kind === 'district' ? 6 : 0), dir: 'up' }); route = []; goal = trip = null; aimCamera(true); }));
 addEventListener('exchange-closed', () => { if (where === 'city') city.refresh(); });

@@ -1,4 +1,4 @@
-// Life on the streets of SandP City: people out walking, taxis, vans and a tram, and the bits and pieces on the pavement.
+// Life on the streets of S&P City: people out walking, taxis, vans and a tram, and the bits and pieces on the pavement.
 import { paint, outline, flip, dark, lite, hash } from './px.js';
 import { createCharacter } from './characters.js';
 
