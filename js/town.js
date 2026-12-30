@@ -10,17 +10,28 @@ const LOTS = { 'commercial-banking': [10, 13], 'corporate-finance': [23, 13], 'i
 const SPARE = [];
 // Ground: g grass, d dirt, c cobble, w water, s sand, b boards
 const RECTS = [
-  ['d', 2, 14, 72, 3], ['d', 2, 35, 72, 3], ['d', 37, 3, 3, 44], ['d', 60, 16, 3, 20], ['d', 15, 16, 3, 20], ['c', 28, 14, 21, 24], ['g', 31, 27, 4, 6], ['g', 42, 27, 4, 6], ['d', 49, 24, 12, 2], ['d', 17, 24, 11, 2],
-  ['s', 0, 44, 76, 6], ['w', 0, 48, 76, 8], ['w', 0, 47, 22, 2], ['w', 58, 46, 18, 3], ['d', 37, 38, 3, 8], ['b', 36, 45, 5, 8],
+  ['s', 0, 44, 76, 6], ['w', 0, 48, 76, 8], ['w', 0, 47, 22, 2], ['w', 58, 46, 18, 3], ['b', 36, 45, 5, 8],
   ['w', 66, 18, 7, 6], ['w', 65, 19, 9, 4]
 ];
 function groundAt(tx, ty) { let k = 'g'; for (const [t, x, y, w, h] of RECTS) if (tx >= x && tx < x + w && ty >= y && ty < y + h) k = t; return k; }
+
+// Paths are curves with a changing width, so they wander like trodden ground. Each is [along x or y, from, to, centre at v, half width].
+const wave = (v, a, b, s) => Math.sin(v / 92 + s) * a + Math.sin(v / 37 + s * 2.3) * b;
+const PATHS = [
+  ['x', 30, 1186, v => 251 + wave(v, 8, 4, 1), 20], ['x', 30, 1186, v => 587 + wave(v, 9, 4, 4), 20], ['y', 206, 240, v => 616 + wave(v, 9, 4, 2) * Math.min(1, (232 - v) / 60), 17], ['y', 590, 752, v => 616 + wave(v, 10, 4, 5) * Math.min(1, (744 - v) / 50), 18],
+  ['y', 246, 590, v => 984 + wave(v, 12, 5, 3), 17], ['y', 246, 590, v => 264 + wave(v, 12, 5, 0), 17], ['x', 768, 984, v => 402 + wave(v, 7, 4, 2), 13], ['x', 160, 470, v => 408 + wave(v, 7, 4, 5), 13],
+  ...[[10, 13], [23, 13], [38.5, 13], [54, 13], [67, 13], [10, 34], [23, 34], [54, 34], [67, 34], [10, 24]].map(([x, y]) => ['y', y * 16 + 4, y * 16 + 34, v => x * 16 + Math.sin(v / 9 + x) * 2, 11])
+];
+const onPath = (x, y) => PATHS.some(([k, a, b, at, half]) => { const v = k === 'x' ? x : y, u = k === 'x' ? y : x; return v >= a - 6 && v <= b + 6 && Math.abs(u - at(v)) < half + Math.sin(v / 53 + a) * 3 + (hash(v >> 2, half, 7) - .5) * 3 - (v < a ? (a - v) * 2 : v > b ? (v - b) * 2 : 0); });
+// The square has rounded, uneven edges, and two garden beds inside it.
+const round = (x, y, cx, cy, rx, ry, n) => Math.pow(Math.abs((x - cx) / rx), n) + Math.pow(Math.abs((y - cy) / ry), n) < 1 + Math.sin(Math.atan2(y - cy, x - cx) * 7 + cx) * .05 + (hash(x >> 2, y >> 2, 6) - .5) * .06;
+const natural = (x, y) => { for (const cx of [528, 704]) if (round(x, y, cx, 480, 34, 50, 2.8)) return 'g'; if (x > 420 && x < 812 && y > 200 && y < 632 && round(x, y, 616, 416, 172, 196, 5)) return 'c'; return onPath(x, y) ? 'd' : 'g'; };
 
 function paintGround() {
   const kinds = []; for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) kinds.push(groundAt(x, y));
   const at = (x, y) => kinds[Math.min(TH - 1, Math.max(0, y >> 4)) * TW + Math.min(TW - 1, Math.max(0, x >> 4))];
   // Edges wobble by a pixel or two so paths look trodden rather than ruled.
-  const K = new Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = Math.round((hash(x >> 2, y >> 2, 7) - .5) * 4), k = at(x, y); K[y * W + x] = k === 'c' || k === 'b' ? k : ((v) => v === 'c' || v === 'b' ? k : v)(at(x + j, y + (hash(x >> 2, y >> 2, 9) > .5 ? j : -j))); }
+  const K = new Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = Math.round((hash(x >> 2, y >> 2, 7) - .5) * 4), k = at(x, y); K[y * W + x] = k === 'b' ? k : (v => v === 'b' ? k : v)(at(x + j, y + (hash(x >> 2, y >> 2, 9) > .5 ? j : -j))); if (K[y * W + x] === 'g') K[y * W + x] = natural(x, y); }
   const c = canvas(W, H), g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data, cache = {};
   const put = (i, col) => { const v = cache[col] ??= [1, 3, 5].map(n => parseInt(col.slice(n, n + 2), 16)); d[i * 4] = v[0]; d[i * 4 + 1] = v[1]; d[i * 4 + 2] = v[2]; d[i * 4 + 3] = 255; };
   const noise = (x, y, s) => { const a = x / s, b = y / s, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, q = (m, n) => hash(i + m, j + n, s), e = t => t * t * (3 - 2 * t); return (q(0, 0) * (1 - e(u)) + q(1, 0) * e(u)) * (1 - e(v)) + (q(0, 1) * (1 - e(u)) + q(1, 1) * e(u)) * e(v); };

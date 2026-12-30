@@ -20,7 +20,7 @@ const FACTS = [
   ['Wants and needs', 'Waiting a day before buying something you want is free, and it stops a lot of purchases you would regret.']
 ];
 // Where the pennies lie, in tiles: the first six in the town, the rest in SandP City, measured from its square.
-const LIE = [[3, 24], [73, 25], [40, 50], [48, 9], [17, 31], [73, 43]], CITY = [[-19, -9], [20, 8], [-40, -40], [42, 24], [-45, 55], [60, -40]];
+const LIE = [[3, 24], [73, 25], [40, 50], [48, 9], [17, 31], [73, 43]], CITY = [[-19, -9], [20, 8], [-40, -40], [42, 24], [-45, 52], [60, -40]];
 export function scatter(w) {
   if (w.pennied) return; w.pennied = true; const l = w.id === 'town' ? LIE.map(([x, y], i) => [i, x * 16, y * 16]) : CITY.map(([x, y], i) => [i + 6, w.centre.x + x * 16, w.centre.y + y * 16]);
   for (const [n, x, y] of l) if (!s.pennies.includes(n)) w.spots.push({ kind: 'penny', n, label: 'Pick up the penny', x, y, r: 15, hit: [x - 8, y - 10, 16, 16] });
