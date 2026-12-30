@@ -3,6 +3,7 @@ import { canvas, hash, dark, lite, pen } from './px.js';
 import { building } from './buildings.js';
 import * as N from './nature.js';
 import { plant } from './garden.js';
+import { ferry, booth } from './shore.js';
 
 export const TILE = 16;
 const TW = 76, TH = 56, W = TW * TILE, H = TH * TILE;
@@ -21,7 +22,7 @@ const wave = (v, a, b, s) => Math.sin(v / 92 + s) * a + Math.sin(v / 37 + s * 2.
 const PATHS = [
   ['x', 30, 1186, v => 251 + wave(v, 8, 4, 1), 20], ['x', 30, 1186, v => 587 + wave(v, 9, 4, 4), 20], ['y', 206, 240, v => 616 + wave(v, 9, 4, 2) * Math.min(1, (232 - v) / 60), 17], ['y', 590, 752, v => 616 + wave(v, 10, 4, 5) * Math.min(1, (744 - v) / 50), 18],
   ['y', 246, 590, v => 984 + wave(v, 12, 5, 3), 17], ['y', 246, 590, v => 264 + wave(v, 12, 5, 0), 17], ['x', 768, 984, v => 402 + wave(v, 7, 4, 2), 13], ['x', 160, 470, v => 408 + wave(v, 7, 4, 5), 13],
-  ...[[10, 13], [23, 13], [38.5, 13], [54, 13], [67, 13], [10, 34], [23, 34], [54, 34], [67, 34], [10, 24]].map(([x, y]) => ['y', y * 16 + 4, y * 16 + 34, v => x * 16 + Math.sin(v / 9 + x) * 2, 11])
+  ...[[10, 13], [23, 13], [38.5, 13], [54, 13], [67, 13], [10, 34], [23, 34], [54, 34], [67, 34]].map(([x, y]) => ['y', y * 16 + 4, y * 16 + 34, v => x * 16 + Math.sin(v / 9 + x) * 2, 11])
 ];
 const onPath = (x, y) => PATHS.some(([k, a, b, at, half]) => { const v = k === 'x' ? x : y, u = k === 'x' ? y : x; return v >= a - 6 && v <= b + 6 && Math.abs(u - at(v)) < half + Math.sin(v / 53 + a) * 3 + (hash(v >> 2, half, 7) - .5) * 3 - (v < a ? (a - v) * 2 : v > b ? (v - b) * 2 : 0); });
 // The square has rounded, uneven edges, and two garden beds inside it.
@@ -43,7 +44,7 @@ function paintGround() {
     else if (k === 'd') { col = DI; if (r > .985) col = '#b3946c'; else if (r < .012) col = '#e0c9a2'; if (up === 'g') col = '#a98a64'; else if (noise(x, y, 22) > .66) col = '#d3b890'; }
     else if (k === 's') { col = noise(x, y, 26) > .55 ? '#ecca8f' : '#e6c084'; if (r > .988) col = '#cda066'; if (up === 'g') col = '#c39a62'; }
     else if (k === 'c') { const row = Math.floor(y / 9), ox = (row % 2) * 8 + Math.floor(hash(row, 1) * 5), bx = Math.floor((x + ox) / 17), lx = (x + ox) % 17, ly = y % 9; col = ST[Math.floor(hash(bx, row, 4) * 4)]; if (lx === 0 || ly === 8) col = '#8d859c'; else if (ly === 0) col = lite(col, .22); else if (hash(x >> 1, y, 5) > .97) col = dark(col, .1); }
-    else if (k === 'b') { col = x % 80 < 2 ? '#7a4a30' : y % 7 === 6 ? '#7a4a30' : y % 7 === 0 ? '#d09a62' : '#b97f4c'; }
+    else if (k === 'b') { col = (x - 576) % 78 < 2 ? '#7a4a30' : y % 7 === 6 ? '#7a4a30' : y % 7 === 0 ? '#d09a62' : '#b97f4c'; }
     else { col = noise(x, y, 40) > .5 ? '#3f8fae' : '#3a86a6'; let e = 0; for (let n = 1; n < 6; n++) if (y >= n && K[i - n * W] !== 'w' && K[i - n * W] !== 'b') { e = n; break; } if (e) col = e < 3 ? '#8f6b4c' : e === 3 ? '#e4f6f4' : '#6fbccb'; else if ((x % 23 + (y >> 3) * 7) % 23 < 5 && y % 8 === 3 && hash(x >> 4, y >> 3, 6) > .6) col = '#5ba7bf'; if (y > 47 * 16 + 40 && noise(x, y, 60) > .55) col = '#347b9b'; }
     put(i, col);
   }
@@ -67,7 +68,9 @@ export function buildTown(careers) {
   house('hall', {}, [38.5, 13], 'hall', 'Careers Hall');
   house('exchange', {}, [67, 34], 'exchange', 'The Stock Exchange');
 
-  house('station', {}, [10, 24], 'city', 'S&P City Station');
+  // The ferry to S&P City is tied up beside the pier.
+  const boat = add(ferry, 734, 852, { bob: 1 }); lights.push({ x: 730, y: 808, r: 74, c: '#ffd89a' }); add(booth, 700, 752, { solid: [44, 14] }); lights.push({ x: 700, y: 728, r: 40, c: '#ffcf7a' });
+  doors.city = { x: 640, y: 822 }; spots.push({ kind: 'door', id: 'city', label: 'Take the ferry to S&P City', x: 640, y: 822, r: 17, hit: [boat.x, boat.y, boat.img.width, boat.img.height] });
 
   // Plaza
   const game = (id, label, x, y, hit) => spots.push({ kind: 'game', id, label, x: x * TILE, y: y * TILE, r: 20, hit });
@@ -89,7 +92,7 @@ export function buildTown(careers) {
   [[4.6, 21], [27, 21.4], [50, 21], [73.2, 30], [15.4, 41], [57, 40.8], [20.4, 40.4], [66, 40.6], [30.6, 5.6], [47, 5.6]].forEach(a => PI(...a));
   [[0, 3.4, 19], [2, 13, 18.6], [1, 20.4, 18.8], [3, 26.4, 28], [1, 50.4, 28], [2, 58.6, 28], [2, 32, 28.8], [3, 34, 32.4], [1, 43, 28.8], [2, 45, 32.4], [0, 33.4, 41], [3, 43.6, 40.6], [1, 8, 40.2], [2, 63.6, 40]].forEach(a => BU(...a));
   const L = N.lamp(); for (const [x, y] of [[29, 17.6], [48, 17.6], [29, 34.4], [48, 34.4], [35.4, 26.4], [41.6, 26.4], [5, 17.9], [17.8, 13.8], [30.6, 13.9], [46.6, 13.9], [60, 13.8], [72.6, 17.9], [4, 38.9], [17, 38.9], [31, 39.4], [46, 39.4], [60.4, 34.6], [70, 38.9], [35.4, 43.4], [41.4, 43.4], [59.4, 23.8], [18.6, 23.8]]) { add(L, x * TILE, y * TILE, { solid: [6, 4] }); lights.push({ x: x * TILE, y: y * TILE - 33, r: 58, c: '#ffca72' }); }
-  add(N.boat('#e8695a'), 30 * TILE, 51.6 * TILE, { bob: 1 }); add(N.boat('#3f9fb8'), 47 * TILE, 53 * TILE, { bob: 1 }); [[8, 46], [24, 45.4], [55, 45.6], [70, 45]].forEach(([x, y]) => add(N.rock(), x * TILE, y * TILE, { solid: [14, 5] }));
+  add(N.boat('#e8695a'), 30 * TILE, 51.6 * TILE, { bob: 1 }); add(N.boat('#3f9fb8'), 60 * TILE, 53 * TILE, { bob: 1 }); [[8, 46], [24, 45.4], [55, 45.6], [70, 45]].forEach(([x, y]) => add(N.rock(), x * TILE, y * TILE, { solid: [14, 5] }));
   const D = [N.duck(0), N.duck(1)]; add(D[0], 34 * TILE, 50.2 * TILE, { bob: 1, frames: D, rate: .6 }); spots.push({ kind: 'duck', label: 'Talk to the duck', x: 36.6 * TILE, y: 50.4 * TILE, r: 14, hit: [34 * TILE - 12, 50.2 * TILE - 18, 24, 20] });
   spots.push({ kind: 'view', label: 'Look at the lake', x: 38.5 * TILE, y: 52.4 * TILE, r: 18, hit: [38.5 * TILE - 20, 51.6 * TILE, 40, 20] });
   add(N.post('#ffd15c'), 41.6 * TILE, 39.6 * TILE, { solid: [8, 4] }); spots.push({ kind: 'sign', id: 'town', label: 'Read the sign', x: 41.6 * TILE, y: 39.6 * TILE + 8, r: 18, hit: [41.6 * TILE - 11, 39.6 * TILE - 24, 22, 28] });
@@ -97,8 +100,8 @@ export function buildTown(careers) {
 
   const wet = (x, y) => { const tx = x >> 4, ty = y >> 4; return tx < 0 || ty < 0 || tx >= TW || ty >= TH || kinds[ty * TW + tx] === 'w'; };
   // Everything green grows into the open grass that is left.
-  plant({ w: W, h: H, g: ground.getContext('2d'), add, things, spots, lights, solids, seed: 7, thick: 1.3, water: wet, ponds: 1, parks: 2, solo: 13, lanterns: 34, grass: (x, y) => x >= 0 && y >= 0 && x < W && y < H && lawn[(y | 0) * W + (x | 0)] === 1 });
-  const areas = [['The dock', 36, 45, 5, 8], ['Town square', 28, 14, 21, 24], ['The lakefront', 0, 42, 76, 14], ['Exchange Square', 60, 26, 16, 14], ['Lily park', 60, 17, 16, 9], ['Bankside', 0, 0, 28, 20], ['Dealmakers\' Row', 49, 0, 27, 20], ['Careers Hall', 28, 0, 21, 14], ['Workshop Lane', 0, 20, 28, 22], ['Manor Green', 49, 20, 27, 22]];
+  plant({ w: W, h: H, g: ground.getContext('2d'), add, things, spots, lights, solids, seed: 7, thick: 1.3, water: wet, ponds: 1, parks: 2, solo: 13, lanterns: 34, first: { parks: [[150, 372]] }, grass: (x, y) => x >= 0 && y >= 0 && x < W && y < H && lawn[(y | 0) * W + (x | 0)] === 1 });
+  const areas = [['The ferry dock', 36, 45, 9, 8], ['Town square', 28, 14, 21, 24], ['The lakefront', 0, 42, 76, 14], ['Exchange Square', 60, 26, 16, 14], ['Lily park', 60, 17, 16, 9], ['Bankside', 0, 0, 28, 20], ['Dealmakers\' Row', 49, 0, 27, 20], ['Careers Hall', 28, 0, 21, 14], ['Workshop Lane', 0, 20, 28, 22], ['Manor Green', 49, 20, 27, 22]];
   return { id: 'town', w: W, h: H, ground, things, solids, spots, lights, clocks, doors, wet, spawn: { x: 38.5 * TILE, y: 25.4 * TILE + 8 }, outside: true,
     area: (x, y) => areas.find(([, a, b, w, h]) => x >= a * 16 && x < (a + w) * 16 && y >= b * 16 && y < (b + h) * 16)?.[0] ?? 'Capital City' };
 }

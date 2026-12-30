@@ -2,7 +2,7 @@
 import { loadCareers, careers, career } from './data.js';
 import { state, save } from './state.js';
 import { createCharacter, heroLook } from './characters.js';
-import { canvas as sheet, paint, pen, outline } from './px.js';
+import { canvas as sheet, paint, pen, outline, hash } from './px.js';
 import { buildTown, TILE } from './town.js';
 import { buildRoom } from './rooms.js';
 import { townsfolk, HOST } from './folk.js';
@@ -39,11 +39,11 @@ async function fade(title, color, swap) {
   if (busy) return; busy = true; keys.clear(); const c = $('#curtain'); c.innerHTML = title ? `<p style="--c:${color}">${ui.esc(title)}</p>` : ''; c.className = 'shut'; await wait(calm ? 40 : 260);
   try { swap(); } finally { await wait(calm ? 40 : title ? 520 : 120); c.className = 'open'; busy = false; }
 }
-const PLACES = { hall: 'Careers Hall', exchange: 'The Stock Exchange', city: 'S&P City' };
-const enter = async id => { if (id === 'city') { if (busy) return; busy = true; try { await city.load(); } catch { ui.toast('The train is late. Check your connection and try again'); return; } finally { busy = false; } } return fade(PLACES[id] ?? career(id).place, career(id)?.color ?? (id === 'city' ? '#4a6fc0' : '#d9684a'), () => { play('door'); where = id; if (career(id)) warmUp(id); if (id === 'exchange') exchange.refresh(); const room = makeRoom(id); setWorld(room, room.spawn); player.dir = 'up'; ui.hud(where); }); };
+const PLACES = { hall: 'Careers Hall', exchange: 'The Stock Exchange', city: 'Ferry to S&P City' };
+const enter = async id => { if (id === 'city') { if (busy) return; busy = true; try { await city.load(); } catch { ui.toast('The ferry is late. Check your connection and try again'); return; } finally { busy = false; } } return fade(PLACES[id] ?? career(id).place, career(id)?.color ?? (id === 'city' ? '#4a6fc0' : '#d9684a'), () => { play(id === 'city' ? 'horn' : 'door'); where = id; if (career(id)) warmUp(id); if (id === 'exchange') exchange.refresh(); const room = makeRoom(id); setWorld(room, room.spawn); player.dir = 'up'; ui.hud(where); }); };
 city.setTaxi((s, name) => fade('Taxi to ' + name, '#ffc84a', () => { play('travel'); Object.assign(player, { x: s.x, y: s.y + (s.kind === 'district' ? 6 : 0), dir: 'up' }); route = []; goal = trip = null; aimCamera(true); }));
 addEventListener('exchange-closed', () => { if (where === 'city') city.refresh(); });
-const leave = () => fade('', '', () => { play('door'); const d = town.doors[where]; where = 'town'; setWorld(town, d); player.dir = 'down'; ui.hud(where); });
+const leave = () => fade(where === 'city' ? 'Ferry to Capital City' : '', where === 'city' ? '#4a6fc0' : '', () => { play(where === 'city' ? 'horn' : 'door'); const d = town.doors[where]; where = 'town'; setWorld(town, d); player.dir = 'down'; ui.hud(where); });
 
 const game = {
   previewHero(h) { const old = player; player = createCharacter(heroLook(h)); if (old) Object.assign(player, { x: old.x, y: old.y, dir: old.dir }); },
@@ -58,7 +58,7 @@ const game = {
   mentor(s) { if (talkTo) { talkTo.talking = s === 'talk'; talkTo.thinking = s === 'think'; } },
   get where() { return where; }, townMap: () => town,
   // Where the player is on the map outside. Indoors that is the door of the building.
-  here() { const w = world.outside ? world : town, at = world.outside ? player : town.doors[where] ?? town.spawn; const d = player.dir, m = player.moving; player.dir = 'down'; player.moving = false; const face = player.sprite(0); player.dir = d; player.moving = m; return { x: at.x, y: at.y, w: w.w, h: w.h, face }; }
+  here() { const w = world.outside ? world : town, at = world.outside ? player : town.doors[where] ?? town.spawn; return { x: at.x, y: at.y, w: w.w, h: w.h }; }
 };
 function talk(who, open) {
   mode = 'talk'; document.body.classList.add('talking'); route = []; goal = trip = null; keys.clear(); talkTo = who ?? null;
@@ -129,7 +129,7 @@ function walk(dt) {
   }
   near = null; let best = 1e9; for (const s of spotsNow()) { const q = Math.hypot(player.x - s.x, player.y - s.y); if (q < s.r && q - (s.kind === 'folk' ? 4 : 0) < best) { best = q; near = s; } }
   // Walk straight into a doorway to use it, like stepping through.
-  if (free && dy < 0 && near?.kind === 'door' && Math.abs(player.x - near.x) < 9 && player.dir === 'up') { pushUp += dt; if (pushUp > .12) { pushUp = 0; interact(near); } } else pushUp = 0;
+  if (free && dy < 0 && near?.kind === 'door' && near.id !== 'city' && Math.abs(player.x - near.x) < 9 && player.dir === 'up') { pushUp += dt; if (pushUp > .12) { pushUp = 0; interact(near); } } else pushUp = 0;
   if (world.inside && player.y > world.frame.h + 9 && free) leave();
 }
 
@@ -157,6 +157,7 @@ function draw(dt) {
   const sx = Math.max(0, cx), sy = Math.max(0, cy), sw = Math.min(world.ground.width, cx + VW) - sx, sh = Math.min(world.ground.height, cy + VH) - sy; if (sw > 0 && sh > 0) g.drawImage(world.ground, sx, sy, sw, sh, sx, sy, sw, sh);
   if (world.inside) { for (const c of world.clocks) hands(p, c, today()); const a = ambient(hourOf(today())); g.globalAlpha = (a[0] - 74) / 181; for (const v of world.views) g.drawImage(...v); g.globalAlpha = 1; if (a[0] < 250) { g.globalCompositeOperation = 'multiply'; for (const [x, y, w, h] of world.panes) p(x, y, w, h, `rgb(${a.map(Math.round)})`); g.globalCompositeOperation = 'source-over'; } }
   if (world.id === 'exchange') exchange.boards(p, time, calm);
+  if (world.id === 'city') for (let v = Math.floor(cy / 40); v * 40 < cy + VH; v++) for (let u = Math.floor(cx / 52); u * 52 < cx + VW; u++) { const q = (time * .22 + hash(u, v, 1)) % 1, a = Math.floor(time * .22 + hash(u, v, 1)), x = u * 52 + hash(u, v, a) * 46 | 0, y = v * 40 + hash(v, u, a) * 36 | 0; if (q < .5 && world.wet(x, y) && world.wet(x + 6, y)) p(x, y, q < .12 || q > .38 ? 3 : 6, 1, '#cdeef4'); }
   if (world.id === 'town') for (let i = 0; i < 40; i++) { const q = (time * .22 + i * .37) % 1, a = Math.floor(time * .22 + i * .37), x = (i * 131 + a * 57) % world.w, y = 47.6 * TILE + (i * 71 + a * 31) % (8 * TILE); if (q < .5 && world.wet(x, y) && world.wet(x + 6, y)) p(x | 0, y | 0, q < .12 || q > .38 ? 3 : 6, 1, '#cdeef4'); }
   if (ping) { ping.t -= dt * 2.4; if (ping.t <= 0) ping = null; else { const r = 3 + (1 - ping.t) * 5 | 0, x = ping.x | 0, y = ping.y - 2 | 0; for (const [a, b] of [[-r, 0], [r, 0], [0, -r >> 1], [0, r >> 1]]) p(x + a - 1, y + b, 3, 1, '#fff'); } }
   const list = []; for (const t of world.things) { const y = t.bob && !calm ? t.y + Math.round(Math.sin(time * 1.4 + t.x)) : t.y; if (t.x < cx + VW && t.x + (t.w ?? t.img.width) > cx && t.y < cy + VH && t.y + (t.h ?? t.img.height) + 2 > cy) list.push({ b: t.base, img: t.frames ? t.frames[Math.floor(time * t.rate) % t.frames.length] : t.img, x: t.x, y }); }
@@ -190,13 +191,18 @@ function frame(now) {
   if (world.id === 'town' && mode === 'walk' && extras.allFound()) { const dx = player.x - kitty.x, dy = player.y - kitty.y, d = Math.hypot(dx, dy); if (d > 26) { const v = Math.min(d - 24, (d > 90 ? 150 : 74) * dt); kitty.x += dx / d * v; kitty.y += dy / d * v; } }
   aimCamera(false, dt); draw(dt);
   const d = today(), h = d.getHours(), clock = `${DAYS[d.getDay()]} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`, place = world.area(player.x, player.y); if (clock + place !== shown) { shown = clock + place; ui.clock(clock, h < 6 || h >= 19, place); if (place !== areaName && mode === 'walk' && (world.outside || world.people?.length) && areaName) ui.areaCard(place); areaName = place; }
-  const act = $('#act'), show = near && mode === 'walk' && !ui.isOpen() && !busy; act.hidden = !show; if (show) { const s = near, t = s.kind === 'door' ? 'Enter ' + s.label : s.kind === 'rep' || s.kind === 'folk' || s.kind === 'host' ? 'Talk to ' + s.label : s.label; if (act.dataset.k !== t) { act.dataset.k = t; act.innerHTML = `<kbd>E</kbd>${ui.esc(t)}`; } }
+  const act = $('#act'), show = near && mode === 'walk' && !ui.isOpen() && !busy; act.hidden = !show; if (show) { const s = near, t = s.kind === 'door' && s.id !== 'city' ? 'Enter ' + s.label : s.kind === 'rep' || s.kind === 'folk' || s.kind === 'host' ? 'Talk to ' + s.label : s.label; if (act.dataset.k !== t) { act.dataset.k = t; act.innerHTML = `<kbd>E</kbd>${ui.esc(t)}`; } }
   const w = $('#going'), on = !!(trip && route.length && mode === 'walk'); w.hidden = !on; if (on && w.dataset.k !== trip.id) { w.dataset.k = trip.id; w.textContent = `Walking to ${trip.label}`; }
   const hv = $('#hero-view'); if (hv && mode === 'title') { const q = hv.getContext('2d'), was = player.dir; player.dir = 'down'; player.moving = false; q.clearRect(0, 0, 24, 32); q.drawImage(player.sprite(time), 1, 1); player.dir = was; player.moving = false; }
 }
 
 try {
   await loadCareers(); await Promise.race([Promise.all([document.fonts.load('20px "Jersey 20"'), document.fonts.load('20px VT323')]), wait(1500)]); initAI().then(() => ui.hud(where));
-  player = createCharacter(heroLook(state.hero ?? { skin: '#e0a878', hair: 'part', hairColor: '#3d2619', outfit: 'suit', coat: '#26345e' })); size(); town = buildTown(careers); town.folk = townsfolk(town); ui.initUI(game); setWorld(town, town.spawn); ui.title(); aimCamera(true); requestAnimationFrame(frame); $('#loading').remove();
+  player = createCharacter(heroLook(state.hero ?? { skin: '#e0a878', hair: 'part', hairColor: '#3d2619', outfit: 'suit', coat: '#26345e' })); size(); town = buildTown(careers); town.folk = townsfolk(town); ui.initUI(game); setWorld(town, town.spawn); ui.title(); aimCamera(true); requestAnimationFrame(frame); $('#loading').remove(); freshen();
 } catch (e) { console.error(e); $('#loading').innerHTML = `<p>The town couldn't load.</p><small>${ui.esc(e.message)}. Reload the page. If you opened the file directly, start the server instead (see README).</small>`; }
+// Browsers keep the page for ten minutes. If a newer one is out, load it now, while the player is still on the first screen.
+async function freshen() {
+  const mine = +new URL(import.meta.url).searchParams.get('v'); if (!mine) return;
+  try { const t = await (await fetch(location.pathname, { cache: 'reload' })).text(), v = +t.match(/main\.js\?v=(\d+)/)?.[1]; if (v > mine && mode === 'title' && performance.now() < 8000 && sessionStorage.getItem('fresh') !== String(v)) { sessionStorage.setItem('fresh', v); location.reload(); } } catch { /* offline, or the page is still going out: play on */ }
+}
 globalThis.__game = { game, go: k => { const s = spotsNow().find(x => x.kind === k || x.id === k); if (s) go(s); return !!s; }, get near() { return near; }, get pos() { return { x: player.x, y: player.y, where, mode }; }, get world() { return world; }, put(x, y) { player.x = x; player.y = y; route = []; }, hour: pretend, view: () => [VW, VH, S], check() { const w = world, bad = []; for (const s of w.spots) { const r = path(w, w.spawn, s), e = r?.at(-1); if (blocked(w, s.x, s.y) || !e || Math.hypot(e.x - s.x, e.y - s.y) > 3) bad.push([s.kind, s.id ?? s.i ?? s.label, s.x | 0, s.y | 0]); } return bad; } };
