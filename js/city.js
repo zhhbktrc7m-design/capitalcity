@@ -9,7 +9,7 @@ import { streetLife, cart, tables, small } from './street.js';
 import * as N from './nature.js';
 import { building } from './buildings.js';
 import { townsfolk } from './folk.js';
-import { panel, closePanel, isOpen, say, esc } from './ui.js';
+import { panel, closePanel, isOpen, say, esc, mapView, trackHere } from './ui.js';
 import * as exchange from './exchange.js';
 
 // [name, colour, what it is and how it tends to behave, its fund]
@@ -169,7 +169,7 @@ let mini; const picture = () => mini ??= (() => { const k = 4, m = canvas(world.
 let taxi = null; export const setTaxi = f => { taxi = f; };
 export function finder(sector = '') {
   const pins = world.zones.map(([n, x, y, w, h, s]) => `<button class="pin" data-c="${s ? 'z:' + s : 'square'}" style="--c:${s ? DISTRICTS[s][1] : '#ffd15c'};--x:${(x + w / 2) / world.w * 100}%;--y:${(y + h / 2 - 40) / world.h * 100}%"><b>${esc(n.replace(' District', ''))}</b></button>`).join('');
-  panel(`<h2>S&P City map</h2><p class="lead">Take a taxi to any district or company.</p><form class="find"><input type="search" id="cq" autocomplete="off" maxlength="40" placeholder="Search 500 companies" aria-label="Search 500 companies"></form><div class="rows" id="cr" aria-live="polite"></div><div class="atlas city"><img src="${picture()}" alt="Map of S&P City">${pins}</div>`, { cls: 'wide', color: '#5b8df0' });
+  panel(`<h2>S&P City map</h2><p class="lead">Take a taxi to any district or company.</p><form class="find"><input type="search" id="cq" autocomplete="off" maxlength="40" placeholder="Search 500 companies" aria-label="Search 500 companies"></form><div class="rows" id="cr" aria-live="polite"></div><div class="atlas city">${mapView(picture(), 'Map of S&P City')}${pins}</div>`, { cls: 'wide', color: '#5b8df0' }); trackHere();
   const list = () => { const q = document.querySelector('#cq').value.trim().toLowerCase(), l = q || sector ? data.filter(c => (q ? c.symbol.toLowerCase().startsWith(q) || c.name.toLowerCase().includes(q) : c.sector === sector)).sort((a, b) => b.size * b.close - a.size * a.close).slice(0, 8) : []; document.querySelector('#cr').innerHTML = l.length ? l.map(c => `<button data-c="c:${c.symbol}"><span>${esc(c.name)}</span><small>${c.symbol}, ${esc(DISTRICTS[c.sector][0].replace(' District', ''))}</small><b class="${change(c) >= 0 ? 'up' : 'down'}">${pct(change(c))}</b></button>`).join('') : q ? '<p class="quiet">No company here matches that.</p>' : ''; };
   const sheet = document.querySelector('.sheet'); sheet.oninput = () => { sector = ''; list(); }; sheet.onsubmit = e => { e.preventDefault(); document.querySelector('#cr button')?.click(); }; sheet.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; const [k, id] = b.dataset.c.split(':'), s = k === 'c' ? world.spots.find(s => s.kind === 'co' && s.id === id) : k === 'z' ? world.spots.find(s => s.kind === 'district' && s.id === id) : { x: world.centre.x, y: world.centre.y + 44, label: 'S&P Square' }; closePanel(); taxi?.(s, s.co?.name ?? s.label); }; list();
 }

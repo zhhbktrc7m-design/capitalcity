@@ -56,7 +56,9 @@ const game = {
   },
   endTalk() { if (mode === 'talk') mode = 'walk'; if (talkTo) { talkTo.talking = talkTo.thinking = false; talkTo = null; } document.body.classList.remove('talking'); ui.closeBox(); cv.focus({ preventScroll: true }); },
   mentor(s) { if (talkTo) { talkTo.talking = s === 'talk'; talkTo.thinking = s === 'think'; } },
-  get where() { return where; }, townMap: () => town
+  get where() { return where; }, townMap: () => town,
+  // Where the player is on the map outside. Indoors that is the door of the building.
+  here() { const w = world.outside ? world : town, at = world.outside ? player : town.doors[where] ?? town.spawn; const d = player.dir, m = player.moving; player.dir = 'down'; player.moving = false; const face = player.sprite(0); player.dir = d; player.moving = m; return { x: at.x, y: at.y, w: w.w, h: w.h, face }; }
 };
 function talk(who, open) {
   mode = 'talk'; document.body.classList.add('talking'); route = []; goal = trip = null; keys.clear(); talkTo = who ?? null;

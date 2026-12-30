@@ -79,12 +79,23 @@ export function menuPanel() {
 }
 const OPEN = { games: gamesMenu, jar, map: () => mapPanel(), compare: () => comparePanel(), profiles: () => profilesMenu(), help: () => helpPanel(), sound: () => { state.sound = !state.sound; save(); play('tap'); menuPanel(); $('[data-open="sound"]').focus(); }, text: () => { state.plain = !state.plain; save(); hud(); menuPanel(); $('[data-open="text"]').focus(); }, look: () => { closePanel(); game.editHero(); } };
 export function profilesMenu() { panel(`<h2>Career profiles</h2><div class="rows">${careers.map(c => row('', c.short, c.place, `data-profile="${c.id}"`, c.color)).join('')}</div>`, { cls: 'list', color: '#d9684a' }); }
+// "You are here" on a map: a small portrait on a gold arrow that follows the player for as long as the map is open.
+const HERE = '<div class="here"><b>You</b><canvas width="22" height="22"></canvas><i></i></div>';
+export const mapView = (src, alt) => `<div class="view"><img src="${src}" alt="${alt}">${HERE}</div>`;
+export function trackHere() {
+  const el = $('.here'), g = el.querySelector('canvas').getContext('2d'), img = el.parentElement.querySelector('img'); let was = '';
+  const step = () => {
+    if (!el.isConnected) return; const p = game.here(), now = `${p.x / p.w * 100}%,${p.y / p.h * 100}%`;
+    if (now !== was) { was = now; [el.style.left, el.style.top] = now.split(','); } const im = p.face; g.clearRect(0, 0, 22, 22); g.drawImage(im, Math.round((22 - im.width) / 2), 1); requestAnimationFrame(step);
+  };
+  step(); const show = () => el.isConnected && el.scrollIntoView({ block: 'nearest' }); if (img.complete) show(); else img.onload = show;
+}
 let mini;
 export function mapPanel() {
   if (game.where === 'city') return finder();
   const t = game.townMap(); mini ??= (() => { const m = canvas(t.w / 2, t.h / 2), g = m.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(.5, .5); g.drawImage(t.ground, 0, 0); for (const o of [...t.things].sort((a, b) => a.base - b.base)) g.drawImage(o.img, o.x, o.y); return m.toDataURL(); })();
   const pin = (id, label, color) => { const d = t.doors[id]; return d ? `<button class="pin" data-enter="${id}" style="--c:${color};--x:${d.x / t.w * 100}%;--y:${d.y / t.h * 100}%"><b>${esc(label)}</b></button>` : ''; };
-  panel(`<h2>Town map</h2><p class="lead">Pick a building and you'll walk there.</p><div class="atlas"><img src="${mini}" alt="">${careers.map(c => pin(c.id, c.short, c.color)).join('')}${pin('hall', 'Careers Hall', '#d9684a')}${pin('exchange', 'Stock Exchange', '#d9a441')}${pin('city', 'S&P City train', '#4a6fc0')}</div>`, { cls: 'wide', color: '#2f9e5b' });
+  panel(`<h2>Town map</h2><p class="lead">Pick a building and you'll walk there.</p><div class="atlas">${mapView(mini, 'Map of Capital City')}${careers.map(c => pin(c.id, c.short, c.color)).join('')}${pin('hall', 'Careers Hall', '#d9684a')}${pin('exchange', 'Stock Exchange', '#d9a441')}${pin('city', 'S&P City train', '#4a6fc0')}</div>`, { cls: 'wide', color: '#2f9e5b' }); trackHere();
 }
 
 // --- dialogue box ---------------------------------------------------------------
