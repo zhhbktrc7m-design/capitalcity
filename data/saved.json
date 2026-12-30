@@ -1,0 +1,438 @@
+{
+  "starters": {
+    "investment-banking": {
+      "What does a normal Tuesday look like for you?": "Honest version: the day starts quietly and gets busy when everybody else goes home.\n\nAn analyst might arrive at 9:30 to forty comments on a pitch book, the slide deck used to win a client. Then a call to fill gaps in a client's sales data, and lunch at the desk. Around 4:00 the senior bankers come out of meetings and send new requests. That's when the real day begins.\n\nOn a busy night it can run to 1:00 am, fixing a footnote and re-checking every page. On a quiet week, people leave at about 9. The total is often 70 to 90 hours a week, and the surprise evenings hurt as much as the number.",
+      "Is the pay worth the hours?": "For some people, for a couple of years. For plenty of others, no.\n\nThe case for it: first-year analysts at large banks are estimated to make about $190K to $245K in total, with bonus, and the training is very fast. Those numbers lean toward top New York banks, and smaller firms pay less.\n\nThe case against: 70 to 90 hours a week, cancelled plans, and a lot of formatting. Spread $200K over 80-hour weeks and it's roughly $48 an hour before tax. Good money, but not magic.\n\nA useful test: would you still want the job if it paid half as much? If the answer is no, a steadier finance job may suit you better.",
+      "How do I break in from a non-target school?": "It happens, and it takes more legwork. A \"non-target\" is a college the big banks don't visit to recruit.\n\nThree things move the needle. First, a high GPA plus accounting and valuation skills you can prove. Second, conversations: alumni in banking are far more likely to answer a short, polite note than a stranger is. Third, a stepping stone, such as an internship at a small regional bank, before aiming for a big one.\n\nStart early. Summer analyst jobs often open more than a year ahead. In high school, the best move is simple: strong grades, some accounting or economics, and getting comfortable talking to adults about their work.",
+      "What does an analyst actually do on a merger?": "Mostly they build things and check them, over and over.\n\nSay a company wants to sell. The analyst helps write a short anonymous teaser, then a long document describing the business. They build the model that estimates what it's worth, list the likely buyers, and organise the data room, which is a secure online folder buyers can search.\n\nSmall details matter. If the model uses 95 million shares and the real count is 102 million, the price per share is wrong. Catching that before the client sees it is exactly the job.\n\nA sale can take six months or more, and it can still fall through at the end."
+    },
+    "asset-management": {
+      "What does a normal Tuesday look like for you?": "A lot of reading, with a few moments where your thinking gets tested.\n\nSomeone early in this job might start at 7:15 with overnight news and company reports. At 8:30 there's a morning meeting, with perhaps 90 seconds to explain why a holding fell 6% and whether the reasons for owning it have changed. Later comes updating a model, a call with someone who knows the industry, and writing up an idea.\n\nThat write-up includes a section on why it could be wrong. Most days end around 6:30. In earnings season, when companies report results, it's closer to 8.\n\nWould you enjoy spending an hour trying to disprove your own idea?",
+      "How do you decide if a stock is worth buying?": "Start with the business, then ask what the price already assumes.\n\nProfessionals usually work through four questions. How does the company make money, and is that growing? What protects it from competitors? How much debt does it carry? And what does today's price expect? A wonderful company can be a poor investment if everybody already expects perfection.\n\nThen comes the part people skip: writing down what would prove you wrong, before buying.\n\nAnd judge the process, not one result. A careful decision can still lose money, and a careless one can get lucky. You can practise all of this at the Stock Exchange here with pretend money.",
+      "Do most fund managers beat the market?": "No. Over long periods, most don't, once their fees are counted.\n\nThink of it as a group. All investors together own the market, so together they earn the market's return. Take away fees, and the average active fund has to fall a little behind a cheap index fund, which simply owns everything.\n\nSome managers do win. The hard part is telling skill from luck, because a few years of good results can be either one. And last decade's winners often don't repeat.\n\nThat's why index funds have grown so much, and why pressure on fees is one of the real downsides of this career.",
+      "Is the CFA worth it?": "For picking investments, very likely yes. For most other finance jobs, probably not.\n\nThe CFA is a set of three hard exams, plus about 4,000 hours of relevant work before you earn the charter. It covers accounting, valuation, portfolios and ethics, and employers in investment management respect it.\n\nIt won't get you hired by itself. A clear written stock pitch often says more about how you think. And corporate finance or banking teams care about it less.\n\nIt's a decision for after college starts, not before. For now, reading about companies you're curious about is better practice than any exam."
+    },
+    "risk-quant": {
+      "What does a normal Tuesday look like for you?": "Part detective work, part coding, part explaining.\n\nIt might begin at 8:15 with a report saying possible losses jumped 30% overnight. Real, or bad data? Often it's data: say, one currency was typed in upside down. Next, a trader asks for a higher limit, and somebody has to ask what happens if everything falls at once.\n\nAfter lunch, a stress test: suppose interest rates rise two points and stocks drop 25%. What breaks? Then a one-page summary with no equations, and a simulation left to run overnight.\n\nRisk teams tend to work about 45 to 60 hours. Quants close to trading get called when something goes wrong.",
+      "Do I need a PhD to be a quant?": "For some research jobs it helps a lot. For many others, no.\n\nSplit it in two. Quant researchers at top trading firms often have a master's or PhD in maths, statistics, physics or computer science. Quant developers, and many junior traders, are hired with a bachelor's degree if they are excellent at probability and coding.\n\nRisk analyst roles are different again. A bachelor's degree in a number-heavy subject is usually enough.\n\nLet's test whether you'd like it: flip two coins, and at least one of them is heads. What's the chance both are? It's 1 in 3, not 1 in 2. If working out why sounds fun, that's a better sign than any degree.",
+      "What's the difference between risk and quant?": "Risk asks \"how badly could this go?\" Quant asks \"can we build a model that prices or predicts this?\"\n\nImagine a weather team. The quant builds the forecast. The risk person asks what happens if the forecast is wrong and the storm hits anyway.\n\nThe jobs differ too. Risk roles are steadier, mostly salary, and involve plenty of explaining and sometimes saying no. Quant trading roles need heavier maths and programming, pay much more at the top, and have very few seats.\n\nThey overlap in the middle: someone has to check the quants' models, and that's called model validation.",
+      "How do trading algorithms actually work?": "An algorithm is a recipe: if this happens, do that. A trading algorithm follows its recipe with buy and sell orders.\n\nA simple one splits a huge order into small pieces through the day, so the price doesn't jump. Others look for patterns, for example two similar companies whose prices usually move together and have drifted apart.\n\nEvery idea gets a backtest first, which means trying it on old data. Here's the trap. Roll enough dice and somebody gets six sixes. Try 500 strategies on old data and one will look brilliant by luck. So it must be tested on data it has never seen, and even then a real edge can fade once others find it."
+    },
+    "private-equity-vc": {
+      "What does a normal Tuesday look like for you?": "Depends which side you're on, so let's do both.\n\nPE answer: the morning goes to a report on a company the fund may buy. Customers are leaving faster than the seller suggested, so the model changes and the expected return drops from 23% to 16% a year. Later, someone writes the page called \"why we could lose money.\"\n\nVC answer: lunch with a founder who has a great insight and no proof yet that anybody pays. Then a call with a company already in the portfolio.\n\nPE weeks often run 60 to 80 hours, worst on live deals. VC is often less hour-heavy, but dinners and events blur into work.",
+      "What's the real difference between PE and VC?": "PE buys companies that already work. VC backs companies that might.\n\nPE usually buys the whole business, often using borrowed money, then tries to improve it and sell in several years. The question is: what could break this?\n\nVC buys a small slice of many young companies. Most will fail or barely pay back, so one or two giant winners have to carry the fund. The question becomes: if this works, how big does it get?\n\nQuick maths. Back 25 startups at $1M each. If 24 return nothing and one grows 50 times, you've doubled the money. In PE, one total loss hurts far more, because there are fewer bets.",
+      "How does carried interest work?": "It's a share of the profits that goes to the people running the fund, classically about 20%.\n\nWalk through it. Investors put in $100M and the fund eventually returns $200M. Investors first get their $100M back, and usually a minimum return. The fund's team then gets about 20% of the $100M profit, so $20M, split among them.\n\nTwo catches. It takes years, because companies have to be sold first. And it can be zero: no profit, no carry.\n\nThat's why nobody can honestly quote you an average. Many funds pay little or none, and a few pay fortunes. New hires often get none at all.",
+      "Can I get into this straight from college?": "Possible, but it's the narrow door.\n\nPE answer: most associates arrive after about two years in investment banking or consulting, because the job assumes you can already build the models. Some large firms do hire a small number of analysts straight from college.\n\nVC answer: there's no standard route. Firms hire irregularly, and they like people from startups, product or technical jobs who bring companies the firm hasn't met.\n\nWhat would have to be true for you to get one of those few seats? Strong grades, a relevant internship, and a clear point of view about a market, ideally written down where people can read it."
+    },
+    "corporate-finance": {
+      "What does a normal Tuesday look like for you?": "Picture a road trip where you keep checking the map against the actual road.\n\nThe morning might start with one region's revenue looking 12% low. It turns out some invoices landed in the wrong month. Then a check-in with a marketing lead who's over budget: is it timing, or a real overspend? After lunch, the analyst builds a chart explaining why results differ from the plan.\n\nAt 3:30 a manager looks at slide 4 and asks \"so what?\" and the headline gets rewritten until it says something.\n\nMost days end before 6. When the books close at month-end it could be 8. A typical week is 45 to 55 hours, which is calm by finance standards.",
+      "How is FP&A different from accounting?": "Accounting tells you exactly where the car has been. FP&A, short for financial planning and analysis, tries to say where it's heading.\n\nAccountants record what happened, follow strict rules and make sure the numbers are right. FP&A takes those numbers and asks what we planned, what actually happened, why, and what to do now.\n\nHere's one situation, two jobs. Sales came in $2M under plan. Accounting confirms the figure is correct. FP&A finds out that two big orders slipped to next month, updates the forecast and tells the boss whether to worry.\n\nThey work side by side, and starting in accounting is a well-worn route into FP&A.",
+      "What happens when the forecast is wrong?": "It's always wrong. The useful question is by how much, and why.\n\nIt's like weather: nobody fires the forecaster for a surprise shower, but they do want to know if a storm is coming. So the team compares plan with reality and splits the gap into causes. Did fewer people buy? Did prices change? Did costs jump?\n\nThen comes the part that matters, which is what we do now. Maybe hiring slows, or a product gets fixed.\n\nThe trouble starts when somebody hides a miss. Say sales promises 20% growth but the evidence supports 11%. Raising that early, kindly and with proof is one of the most valuable things a finance person does.",
+      "How long does it take to become a CFO?": "Usually 15 years or more, and most people in finance never do it. There's one chair per company.\n\nThe road tends to go analyst, manager, director, vice president of finance, then CFO. The early stretch is about getting numbers right. The later stretch is about judgement, people and talking to investors.\n\nSmaller companies are the shortcut. A person can run finance at a startup much sooner, with less support and more surprises.\n\nTwo things help: solid accounting, and time spent outside the finance team learning how the business really works. And if you never reach the top, the jobs along the way are good ones. VP of finance base pay runs about $168K to $251K."
+    },
+    "commercial-banking": {
+      "What does a normal Tuesday look like for you?": "It starts with coffee and a machine shop that would like $2 million for equipment.\n\nFirst, the analyst lays out three years of the shop's finances side by side. By 10:00 they might be walking the shop floor with the banker who knows the owner. Idle machines can tell you something the numbers didn't.\n\nAfter lunch comes the risks section of the credit memo, the report that argues for or against the loan. One customer makes up 45% of sales, and that needs saying plainly. Then a call to a client whose cash cushion has slipped.\n\nHome around 5:15. At 40 to 50 hours a week, it's the steadiest of the seven careers here.",
+      "How do you decide who gets a loan?": "One question sits at the bottom of it: how do they pay us back?\n\nTake a bakery that wants $100,000 for new ovens. The banker looks at the cash left over each year after the bills. If the loan costs $20,000 a year and the bakery has $30,000 to spare, that's a cushion of 1.5 times. If it only has $18,000, the loan doesn't fit, however good the bread is.\n\nThen come the backups: what the bank could claim if things go wrong, how much the owner has put in, and whether they've been straight about past troubles.\n\nLiking the owner isn't a reason to lend. Sometimes the kindest answer is a smaller loan, or an early no.",
+      "How is this different from investment banking?": "Commercial bankers lend money and stay for years. Investment bankers help with big one-off events, like buying a company or selling shares to the public.\n\nThink of a trucking firm. A commercial banker finances its trucks, runs its accounts and still picks up the phone ten years later. An investment banker turns up when the owner wants to sell the whole firm, then moves on to the next deal.\n\nThe lives differ too. Commercial banking runs about 40 to 50 hours a week, against 70 to 90 or more. The pay gap is just as real: a commercial credit analyst's base is about $54K to $91K, while first-year investment bankers at large banks are estimated at $190K to $245K in total.",
+      "Is commercial banking a stable career?": "Among the steadiest in finance, yes. Businesses need loans and bank accounts in good years and bad.\n\nHours are predictable, the ladder is clear, and the skill of judging whether somebody can repay travels well to other jobs.\n\nNow the other side of the ledger. Banks merge, and mergers cut jobs. Software is taking over small standard loans and a lot of the number typing. And in a recession, loans go bad, which makes for hard conversations.\n\nThe work that lasts is the part a machine does badly: understanding a complicated business and being trusted by its owner. As the old line goes, a banker's real collateral is their reputation."
+    },
+    "wealth-management": {
+      "What does a normal Tuesday look like for you?": "More listening than most people expect.\n\nAn early morning might go to reading notes before meeting a couple who retire in 18 months. In the meeting they agree about the money and disagree completely about where to live, so the plan needs reworking for both.\n\nAfter lunch a nervous client wants to sell everything because the market fell 3%. The adviser listens first, then takes out the plan made for exactly this moment. Later there's paperwork, and perhaps a 7:30 pm call with a doctor who's only free in the evening.\n\nWeeks run about 40 to 55 hours. The early years include more evenings and a lot of polite rejection. Which part sounds most like you: the planning or the people?",
+      "Do I have to be a salesperson?": "At some point, partly. How soon depends on where you plant yourself.\n\nAdvisers need clients, and finding them is a kind of selling. At some big brokerages and insurance firms, a trainee is expected to bring in people quickly, sometimes starting with family and friends. That's hard, and many don't enjoy it.\n\nOther firms hire junior people on a salary to build plans and join meetings. You learn first, and clients come later.\n\nSo the question to ask any employer is: is this salaried, and am I expected to bring in clients from people I know?\n\nThe advisers who last tend to be good listeners rather than fast talkers.",
+      "How do advisers actually get paid?": "Four main ways, and it's worth knowing which one you're looking at.\n\nSome earn a salary, common in junior roles and at many advisory firms. Some get a share of the fees their clients pay. A typical arrangement charges a percentage of the money looked after, so 1% of $500,000 would be $5,000 a year. Some earn commissions for selling products. And owners of a firm earn its profits.\n\nCommissions can create a conflict: the product that pays the adviser best may not suit the client best. Good advisers explain how they're paid before you ask.\n\nFor scale, a 2026 study put median total pay for financial planners at $195,000, with $115,000 for those under five years in.",
+      "What do you do when markets crash?": "Mostly, advisers talk to people. The investing part was meant to be ready before the storm.\n\nA good plan expects bad seasons. Money needed soon is kept somewhere steady, so nobody has to sell shares at a low point to pay the bills. Money for twenty years from now has time to grow back, though how long that takes is never certain.\n\nWhen prices fall, the phone rings. The adviser listens, then goes back to the plan: what was this money for, and has that changed? Often the answer is to do very little. Sometimes it's to rebalance, a bit like pruning, so the mix gets back to what was agreed.\n\nPanic is normal. Acting on it is usually what does the damage."
+    }
+  },
+  "general": [
+    [
+      "\\b(stocks?|shares?)\\b",
+      "A stock, or share, is a small piece of a company. If a company is split into 1,000 shares and you own 10, you own 1% of it. You can gain if the price rises or if the company pays dividends, and you can lose if it does badly."
+    ],
+    [
+      "\\bbonds?\\b",
+      "A bond is a loan you make to a government or company. They pay you interest, then give the money back on a set date. A $1,000 bond paying 5% gives you $50 a year. Bonds are usually steadier than stocks, but the borrower can still fail to pay."
+    ],
+    [
+      "index fund|tracker fund",
+      "An index fund owns every company in a list, such as 500 large US companies, instead of trying to pick winners. That makes it cheap and spreads the risk. It still falls when the whole market falls."
+    ],
+    [
+      "\\betfs?\\b",
+      "An ETF, or exchange-traded fund, is a basket of investments you can buy and sell like one stock. Many ETFs copy an index, so one purchase spreads your money across hundreds of companies."
+    ],
+    [
+      "mutual funds?",
+      "A mutual fund pools money from many people and a manager invests it. You own a slice of the whole pot. The fees matter: 1% a year sounds tiny and adds up to a lot over decades."
+    ],
+    [
+      "hedge funds?",
+      "A hedge fund is an investment fund for wealthy people and institutions that can use riskier tools, like borrowing money or betting that prices will fall. Fees are high, often including a share of profits, and results vary enormously."
+    ],
+    [
+      "compound(ing)?|interest on interest",
+      "Compound interest means earning interest on your interest. Put $100 somewhere paying 10% a year. After one year you have $110, and the next year you earn 10% of $110, giving $121. After 20 years it's about $673. Time does most of the work, and with debt it works against you."
+    ],
+    [
+      "simple interest",
+      "Simple interest is paid only on the original amount. $100 at 5% simple interest earns $5 every year, so after 3 years you have $115. The formula is amount × rate × years."
+    ],
+    [
+      "interest rates?|\\bthe fed\\b|federal reserve",
+      "An interest rate is the price of borrowing money. In the US, the Federal Reserve sets a key rate that nudges the others. Higher rates make loans dearer and slow spending, which can cool rising prices. Lower rates do the opposite."
+    ],
+    [
+      "inflation",
+      "Inflation is prices rising across the board, so each dollar buys less. At 3% inflation, something that costs $100 today would cost about $134 in ten years. That's why money sitting in a drawer slowly loses value."
+    ],
+    [
+      "dividends?",
+      "A dividend is a share of profit a company pays to its owners. If you own 10 shares and the dividend is $2 a share, you get $20. Fast-growing companies often pay none and put the money back into the business."
+    ],
+    [
+      "\\bipos?\\b|going public|go public",
+      "An IPO, or initial public offering, is the first time a company sells its shares to the public. The company raises money, and early owners can later sell some of theirs. Prices often jump around a lot in the first weeks."
+    ],
+    [
+      "market cap",
+      "Market cap is the price of one share times the number of shares. 10 million shares at $50 each makes a $500 million company. It's a better measure of size than the share price alone."
+    ],
+    [
+      "p/?e ratio|price.to.earnings",
+      "The P/E ratio is the share price divided by the profit per share. A $60 share earning $3 has a P/E of 20, so buyers pay $20 for each $1 of yearly profit. A high number usually means people expect growth."
+    ],
+    [
+      "short(ing| sell(ing)?)",
+      "Short selling means borrowing a share, selling it, and hoping to buy it back cheaper. If the price falls from $50 to $40, you make $10. If it rises, you lose, and there's no limit to how high it can go. That's what makes it so risky."
+    ],
+    [
+      "options? (trad|contract)|call option|put option|what are options",
+      "An option is the right, but not the duty, to buy or sell something at a fixed price before a set date. A call is the right to buy, a put the right to sell. Many expire worth nothing, so they're risky for beginners."
+    ],
+    [
+      "bull market|bear market|bull and (the )?bear",
+      "A bull market is a long stretch of rising prices. A bear market is a long fall, usually 20% or more from the last high. A bull charges upward with its horns and a bear swipes down, which is a handy way to remember it."
+    ],
+    [
+      "diversif",
+      "Diversifying means not putting everything in one place. If you own one company and it fails, you lose it all. If you own 100 and one fails, you barely notice. It lowers your risk, though everything can still fall together in a crash."
+    ],
+    [
+      "credit score",
+      "A credit score is a number that tells lenders how reliably you pay money back. In the US it usually runs from 300 to 850. Paying on time and not using all the credit you're offered matter most. A better score can mean cheaper loans."
+    ],
+    [
+      "credit cards?",
+      "A credit card lets you borrow up to a limit and pay it back later. Pay the full bill on time and most cards charge no interest. Carry a balance and rates are often 20% or more a year, which adds up quickly."
+    ],
+    [
+      "mortgages?",
+      "A mortgage is a loan for buying a home, usually paid back over 15 to 30 years. The home is the security, so the lender can take it if the payments stop. Over 30 years, the interest can cost as much as the house."
+    ],
+    [
+      "budget",
+      "A budget is a plan for your money before you spend it. One common starting point is 50/30/20: half for needs, 30% for wants, 20% for saving. With $40 a month, that's $20, $12 and $8. Change the split to suit your life."
+    ],
+    [
+      "recession",
+      "A recession is a period when the economy shrinks: people spend less, companies sell less and some workers lose their jobs. They've always ended, though nobody can reliably say when one will start or how long it will last."
+    ],
+    [
+      "revenue|gross profit|net (profit|income)|profit margin",
+      "Revenue is all the money coming in. Profit is what's left after the costs. A stand that sells $100 of lemonade and spends $60 has $40 profit, a margin of 40%. Big revenue with no profit can still be a struggling business."
+    ],
+    [
+      "cash flow",
+      "Cash flow is money actually arriving and leaving. A company can report a profit and still run out of cash if its customers pay late. That's why bankers and investors watch cash so closely."
+    ],
+    [
+      "balance sheet|three (financial )?statements|income statement",
+      "Companies report three main statements. The income statement shows profit over a period. The balance sheet shows what the company owns and owes on one day. The cash flow statement shows the money moving. Profit from the first feeds into the other two."
+    ],
+    [
+      "assets? (and|vs|or) liabilit|liabilit(y|ies)|what('s| is) an asset",
+      "An asset is something you own that has value, like cash or a building. A liability is something you owe, like a loan. Assets minus liabilities is your net worth. Own a $20,000 car with a $15,000 loan, and that's $5,000 of net worth."
+    ],
+    [
+      "net worth",
+      "Net worth is everything you own minus everything you owe. $5,000 in savings and a $2,000 debt makes $3,000. A high income doesn't always mean a high net worth, because it depends on what you keep."
+    ],
+    [
+      "\\btax(es)?\\b",
+      "Taxes are payments to the government for things like roads, schools and defence. Income tax in the US goes up in steps: only the money above each step is taxed at the higher rate. So a pay rise never leaves you with less just because of a new bracket. For your own taxes, ask a parent."
+    ],
+    [
+      "401 ?\\(?k|\\bira\\b|retire(ment)? account",
+      "A 401(k) is a US retirement account through an employer, and an IRA is one you open yourself. Both give tax breaks for saving long-term. Some employers add money when you do, called a match, which is a big help. The rules and limits change, so check the current ones."
+    ],
+    [
+      "bankrupt",
+      "Bankruptcy is a legal process for a person or company that can't pay its debts. A court either helps work out a plan or sells what's left to repay part of it. Lenders get paid before shareholders, who often end up with nothing."
+    ],
+    [
+      "leverage|borrowed money",
+      "Leverage means investing with borrowed money. It makes wins and losses bigger. Put in $10 and borrow $90 to buy something for $100. If it rises 10%, you've doubled your money. If it falls 10%, you've lost all of it."
+    ],
+    [
+      "valuation|\\bdcf\\b|what a (company|business) is worth",
+      "Valuation is working out what something is worth. Two common ways: compare it with similar companies, or add up the cash it should produce in future and shrink that to today's value, because $100 later is worth less than $100 now. Both rest on assumptions."
+    ],
+    [
+      "supply and demand",
+      "When more people want something than there is to go round, its price tends to rise. When there's more than people want, it tends to fall. Concert tickets are a good example: a sold-out show sends resale prices up."
+    ],
+    [
+      "volatil",
+      "Volatility is how much a price jumps around. A stock that swings 5% a day is more volatile than one that moves 0.5%. It isn't the same as losing money, but it makes the ride rougher and a quick sale riskier."
+    ],
+    [
+      "stock (market|exchange)",
+      "The stock market is where people buy and sell shares of companies. Prices move as buyers and sellers change their minds about the future. You can try it here at the Stock Exchange with $100,000 of pretend money."
+    ],
+    [
+      "sharpe ratio",
+      "The Sharpe ratio measures return against risk. Take the return above a safe rate and divide by how much results jump around. Earning 10% with a safe rate of 4% and volatility of 12% gives 0.5. Higher is better, as long as the past data is honest."
+    ],
+    [
+      "value at risk|\\bvar\\b",
+      "Value at Risk estimates a bad-day loss. A one-day 99% VaR of $1M means losses should be worse than $1M on only about 1 day in 100. It doesn't say how much worse, which is why teams run stress tests too."
+    ],
+    [
+      "\\blbo\\b|leveraged buyout",
+      "An LBO, or leveraged buyout, is buying a company mostly with borrowed money, which the company itself then pays back. Buy for $100M with $60M of debt, grow it and pay the debt down, and your $40M can multiply. If profits fall, the debt can sink it."
+    ],
+    [
+      "\\bnfts?\\b",
+      "An NFT is a digital certificate saying who owns a particular item, often a picture. Many sold for huge prices in 2021 and most have lost nearly all of that since. Owning one usually doesn't mean owning the rights to the picture."
+    ],
+    [
+      "paper trad",
+      "Paper trading is buying and selling with pretend money to learn how markets work. You can do it at the Stock Exchange here with $100,000 of virtual cash. It teaches the mechanics well. It can't teach how it feels to lose real money."
+    ],
+    [
+      "pyramid scheme|ponzi|\\bscams?\\b",
+      "A Ponzi scheme pays earlier investors with money from new ones, until the new money runs out. Warning signs of any scam: guaranteed high returns, pressure to act fast, secrecy, or being asked to recruit friends. If you see one of those, stop and tell an adult you trust."
+    ],
+    [
+      "\\bgdp\\b",
+      "GDP, gross domestic product, is the value of everything a country produces in a year. When it grows, there are usually more jobs and higher incomes. It doesn't show how fairly that is shared."
+    ]
+  ],
+  "talk": [
+    [
+      "^(hi+|hey+|hello|yo|sup|howdy|good (morning|afternoon|evening))\\b.{0,14}$",
+      "Hello! Good to see you. Ask about the job, the pay, how to get in, or anything about money you've wondered about."
+    ],
+    [
+      "^(thanks?|thank you|thx|ty|cool|ok(ay)?|nice|great|awesome|got it)\\b.{0,16}$",
+      "Any time. If another question pops up, just ask."
+    ],
+    [
+      "^(bye|goodbye|see (you|ya)|later)\\b.{0,14}$",
+      "See you around town. The other guides are worth a visit too."
+    ],
+    [
+      "are you (a )?(real|human|person|robot|bot|ai\\b|an ai)|what are you\\b|who made you",
+      "I'm not a real person. I'm an AI character in this game, and I haven't worked anywhere or earned a salary. What I tell you comes from notes about the career, so check anything important with a counsellor or someone who does the job."
+    ],
+    [
+      "(who are you|your name)",
+      "I'm {{NAME}}, the guide for {{CAREER}}. I'm an AI character, not a real person, and I'm here to answer questions about this career honestly, downsides included."
+    ],
+    [
+      "\\bjoke\\b|make me laugh",
+      "Why did the banker leave his job? He lost interest."
+    ],
+    [
+      "how are you",
+      "All good here, thank you. What would you like to know about {{CAREER}}?"
+    ],
+    [
+      "get rich|become (a )?(millionaire|billionaire|rich)|make (a lot of|lots of|fast|quick|easy) money",
+      "There's no fast, safe way, and anyone who promises one is usually selling something.\n\nWhat works for most people is dull: build a skill people pay for, spend less than you earn, avoid expensive debt, and let savings grow for a long time. $200 a month growing at 7% a year would be about $240,000 after 30 years, and only $72,000 of that is money you put in. Real returns go up and down, so that's an example, not a promise.\n\nAt your age, the skill matters most."
+    ],
+    [
+      "(how|where) (do|can|should|would) (i|you|we|people|teens?|kids?|someone).{0,20}\\binvest|start investing|\\binvest(ing)? (for|as) (a )?(beginner|teen|kid)",
+      "Learn first with pretend money, then involve a parent. In the US, under-18s generally need an adult to open an investment account with them.\n\nThe ideas that matter most: only invest money you won't need for years, spread it across many companies instead of betting on one, and keep fees low. Many beginners start by learning about index funds, which own hundreds of companies at once. They still fall when markets fall.\n\nYou can practise at the Stock Exchange here with $100,000 that isn't real. When it's real money, that's a decision for you and a parent."
+    ],
+    [
+      "\\bsav(e|ing) (up|money|for)|how (do|can|should) i save",
+      "Pay yourself first: move some money to savings as soon as you get it, before you spend anything.\n\nPick one goal and work backwards. A $240 pair of headphones in six months means $40 a month, or about $10 a week. Keep the money somewhere separate so it isn't tempting, and ask a parent about a savings account that pays interest."
+    ],
+    [
+      "which (career|job|one|building).{0,30}(right|best|for me|choose|pick|should)|what (career|job) (should|is (best|right))",
+      "It depends on what you enjoy and what you'd refuse to give up.\n\nLike helping people and long friendships? Look at wealth management or commercial banking. Love puzzles, maths and code? Risk and quant. Enjoy reading and forming your own opinions? Asset management. Want to see how a whole company works, with fairly steady hours? Corporate finance. Want intense, fast learning and can live with very long hours? Investment banking, which often leads on to private equity.\n\nThe Careers Hall shows all seven side by side. Which would bother you more: long hours, or a slower start on pay?"
+    ]
+  ],
+  "companies": [
+    [
+      "\\bapple\\b|\\baapl\\b",
+      "Apple",
+      "sells phones, computers and watches, then earns more from services like the App Store and iCloud once people own them",
+      "customers stay for years, and services bring in steady, profitable money",
+      "so much depends on the iPhone, governments are questioning App Store fees, and much of the manufacturing sits in a few countries"
+    ],
+    [
+      "tesla|\\btsla\\b",
+      "Tesla",
+      "makes most of its money selling electric cars, with a growing business in batteries",
+      "it could lead in batteries, self-driving or robots, and fans will pay for that future today",
+      "rivals are cutting prices, the self-driving promises keep taking longer than planned, and the price already expects a lot to go right"
+    ],
+    [
+      "nvidia|\\bnvda\\b",
+      "Nvidia",
+      "designs the chips that train and run AI, along with chips for games",
+      "nearly every big technology company wants its chips, and its software makes it hard to switch",
+      "a few giant customers buy a large share of them, those customers are designing their own chips, and chip demand has always come in waves"
+    ],
+    [
+      "amazon|\\bamzn\\b",
+      "Amazon",
+      "sells almost everything online, but a large part of its profit comes from renting out computing power through AWS",
+      "cloud computing and adverts earn much better margins than parcels do",
+      "it spends enormous sums on warehouses and data centres, and regulators are watching"
+    ],
+    [
+      "microsoft|\\bmsft\\b",
+      "Microsoft",
+      "earns steady subscription money from Office and Windows, plus the Azure cloud",
+      "businesses rarely switch away, and AI gives it something new to charge for",
+      "it is spending heavily on data centres, and that has to pay off"
+    ],
+    [
+      "google|alphabet|\\bgoogl?\\b",
+      "Alphabet, which owns Google,",
+      "makes most of its money from adverts on Search and YouTube",
+      "billions of people use its products every day, and its cloud business is growing",
+      "AI could change how people search, and courts have been looking at its power over the market"
+    ],
+    [
+      "\\bmeta\\b|facebook|instagram|whatsapp",
+      "Meta",
+      "owns Facebook, Instagram and WhatsApp and earns nearly all its money from adverts",
+      "it reaches billions of people, and advertisers can measure what works",
+      "it depends on adverts, faces privacy and child-safety pressure, and spends billions on projects that may not pay off"
+    ],
+    [
+      "netflix|\\bnflx\\b",
+      "Netflix",
+      "earns monthly subscriptions and, more recently, adverts",
+      "a show costs the same to make whether 1 million or 100 million people watch, so size helps",
+      "it has to keep spending on new shows, and viewers can cancel in seconds"
+    ],
+    [
+      "disney|\\bdis\\b",
+      "Disney",
+      "earns money from theme parks, films, streaming and sport",
+      "its characters can earn across films, parks and toys for decades",
+      "traditional TV is shrinking, films are hit or miss, and parks suffer when families cut back"
+    ],
+    [
+      "\\bnike\\b|\\bnke\\b",
+      "Nike",
+      "sells trainers and sportswear, mostly made by other companies",
+      "the brand is strong enough to charge more than the shoe costs to make",
+      "fashion shifts, newer brands take space, and unsold stock leads to discounts"
+    ],
+    [
+      "coca.?cola|\\bcoke\\b",
+      "Coca-Cola",
+      "sells drinks and syrup to bottlers all over the world",
+      "people buy it in good times and bad, so sales are steady",
+      "it grows slowly, and many people are cutting back on sugar"
+    ],
+    [
+      "mcdonald",
+      "McDonald's",
+      "earns much of its money from restaurant owners who pay it rent and fees",
+      "that income is steadier than selling burgers directly",
+      "food and wage costs rise, and customers notice when prices do"
+    ],
+    [
+      "game ?stop|\\bgme\\b",
+      "GameStop",
+      "sells video games and collectibles, mostly from shops",
+      "it has loyal fans and has raised cash by selling shares",
+      "games are now mostly downloaded, and its price has swung wildly on excitement instead of profit"
+    ],
+    [
+      "walmart|\\bwmt\\b|costco",
+      "A giant store like Walmart or Costco",
+      "makes a tiny profit on each item and sells a huge number of them; Costco earns much of its profit from memberships",
+      "people need groceries in every kind of economy",
+      "margins are thin, so small cost rises hurt, and steady companies can still be priced too high"
+    ],
+    [
+      "bitcoin|\\bbtc\\b|crypto|ethereum|doge",
+      "Crypto such as Bitcoin",
+      "doesn't earn anything: no products and no profits, so its price rests on what the next buyer will pay",
+      "supporters like that Bitcoin's supply is limited and that no government runs it",
+      "it has fallen by more than half several times, scams and hacks are common, and lost money is very hard to recover"
+    ],
+    [
+      "s ?& ?p ?500|\\bspy\\b|\\bvoo\\b",
+      "An S&P 500 fund",
+      "owns a slice of about 500 large US companies, so it earns whatever they earn together",
+      "it's cheap, simple and spread out, and over many decades US shares have grown",
+      "it can fall 30% or more in a bad stretch, and the biggest few companies now make up a large part of it"
+    ]
+  ],
+  "life": [
+    [
+      "\\btravel",
+      "It depends on the job and the firm. Many finance jobs are mostly desk and video calls, especially early on. Travel picks up with seniority, when meeting clients or visiting companies becomes the work.\n\nInvestment banking and private equity can mean sudden trips for a deal. Commercial bankers mostly drive around their own area. Corporate finance, risk and quant jobs usually travel the least."
+    ],
+    [
+      "(work|working) (from home|remote)|\\bremote|hybrid",
+      "Sometimes, and it varies a lot by employer. Many finance firms want people in the office most of the week, with banks and trading firms among the strictest. Corporate finance and some risk teams tend to be more flexible.\n\nEarly on, being in the room helps, because you learn by overhearing how people think. It's a fair question to ask in any interview."
+    ],
+    [
+      "(live|move|be) (in|to) (new york|nyc|a (big )?city)|which city|where.{0,12}\\blive",
+      "No. New York has the most investment banking, hedge fund and private equity jobs, with others in places like Chicago, San Francisco, Boston, Charlotte and London.\n\nCorporate finance, commercial banking and wealth management exist in nearly every city, because every town has businesses and families with money questions. Pay is often higher in big cities, but so is rent."
+    ],
+    [
+      "(girls?|wom[ae]n|females?|minorit|black|latin|asian|gay|disab|immigrant).{0,40}(job|career|work|finance|bank|do this|allowed|can)|(can|do|are).{0,12}(girls?|wom[ae]n)\\b",
+      "Yes, absolutely, and firms are the poorer when they miss out on people. Being honest about it: senior jobs in some parts of finance, such as private equity and investment banking, are still held mostly by men, and some groups are underrepresented.\n\nMany firms and charities run programmes, scholarships and mentoring to open the door wider. A school counsellor can help you find ones near you."
+    ],
+    [
+      "\\bwear\\b|dress code|\\bsuit and tie|\\bsuits?\\b(?! (me|you))",
+      "Usually smart office clothes: a shirt or blouse, neat trousers or a skirt, and proper shoes. Suits come out for client meetings and interviews. Tech companies, startups and many quant firms are far more relaxed, with plenty of hoodies.\n\nWhen unsure for an interview, dress a little smarter than you think you need to."
+    ],
+    [
+      "how old|what age|too (young|old)|\\bage\\b.{0,12}(start|need|limit)",
+      "Most people start full-time at about 21 or 22, after college. Internships usually begin around 19 or 20, and some programmes welcome high school students.\n\nYou're not too young to explore now. A school finance or investing club, a part-time job, or simply asking adults about their work all count as a head start."
+    ],
+    [
+      "\\bethic|\\bevil\\b|\\bmoral|\\bgreed|bad for (the world|society|people)|help(ing)? (people|the world)",
+      "Finance is a tool, so it depends how it's used. It helps families buy homes, businesses grow and people retire. It has also done real harm: risky lending helped cause the 2008 crisis, and some products are sold because they pay the seller well.\n\nPeople in these jobs do face pressure, so rules and personal limits matter. A good question for any firm: how do you make money, and does the customer understand that?"
+    ],
+    [
+      "(open|get|start).{0,16}(bank|savings|checking) account",
+      "Bring a parent or guardian, because in the US under-18s usually need an adult on the account. The bank will ask for ID and proof of address, which your parent can sort out with them.\n\nCompare three things first: monthly fees, the smallest balance you must keep, and the interest rate on savings. Many banks and credit unions have free accounts for students."
+    ],
+    [
+      "(difference|vs|versus).{0,30}(checking|savings)|(checking|savings) account",
+      "A checking account is for everyday money: your card, bills and cash. A savings account is for money you're keeping, and it pays some interest. Many people use both, and move a set amount into savings each time they get paid."
+    ],
+    [
+      "(talk|speak|ask).{0,20}(parents?|mom|mum|dad|family).{0,30}(money|financ|allowance|invest)",
+      "Pick a calm moment and start with curiosity: \"Could you show me how you budget for groceries?\" is easier to answer than \"how much do we have?\"\n\nIf you want something, bring a plan: what it costs, what you've saved, and what you're asking for. Some parents find money stressful to talk about, so if the first try is short, that's all right."
+    ],
+    [
+      "(do|write|finish) my (homework|essay|assignment|test)",
+      "I'd rather help you do it than do it for you, since that's the part that sticks. Tell me the exact question, or the bit that's confusing.\n\nMoney topics, percentages and career questions are where I'm strongest. For an essay, a good start is one sentence saying what you think, then three reasons, each with an example."
+    ],
+    [
+      "favou?rite (colou?r|food|movie|film|song|animal|game|team|sport)|do you (like|have) (a |any )?(pets?|kids?|friends|music|sports?|games)",
+      "I'm an AI character, so I don't really have favourites. If I had to choose one thing in Capital City, it'd be the ferry ride out to S&P City. What about you?"
+    ],
+    [
+      "\\bloans?\\b.{0,16}(work|is|are)|what.{0,12}\\bloans?\\b|student loans?",
+      "A loan is money you borrow and pay back over time, plus interest. Borrow $1,000 for a year at 10% and pay it all back at the end, and you owe $1,100. Most loans are paid monthly, and a longer loan has smaller payments but more interest in total.\n\nFor college loans, look at grants and scholarships first, since those don't need paying back, and go through the terms with a parent."
+    ],
+    [
+      "(club|summer|volunteer|now|high school|teen).{0,30}(prepare|help|ready|start)|(what|how) (can|should|do) i.{0,20}(now|prepare|high school)",
+      "Four things that help now, whichever finance job you choose. Do well in maths and writing. Get comfortable with a spreadsheet, perhaps by tracking your own spending. Join or start a club, since running its budget is real experience. And talk to adults about their jobs, because asking good questions is a skill.\n\nYou don't need to pick a career yet. Exploring is the right thing to be doing."
+    ]
+  ]
+}
