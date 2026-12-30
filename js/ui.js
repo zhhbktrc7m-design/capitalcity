@@ -1,7 +1,7 @@
 // Every window, dialogue box and chart. Talks to the world only through the "game" object passed to initUI.
 import { careers, career } from './data.js';
 import { state, save, topicOf, TOPICS } from './state.js';
-import { ai, ask, allowance, initAI } from './ai.js';
+import { ai, ask, allowance, initAI, isSaved } from './ai.js';
 import { play } from './sound.js';
 import { HERO_OPTIONS, portrait } from './characters.js';
 import { canvas } from './px.js';
@@ -46,7 +46,7 @@ export function closePanel() { const p = $('#panel'); if (p.hidden) return; p.hi
 // --- HUD --------------------------------------------------------------------
 let whenText = '';
 export function clock(t, night, place) { whenText = t; $('#clock b').textContent = t; $('#clock').classList.toggle('night', night); $('#place').textContent = place; hudLeft(); }
-function hudLeft() { $('#clock small').textContent = ai.mode === 'server' ? `${ai.left ?? ai.limit} questions left` : ai.mode === 'claude' ? 'Guides ready' : 'Guides offline'; }
+function hudLeft() { $('#clock small').textContent = 'Ask the guides anything'; }
 export function hud(where) { hudLeft(); if (where !== undefined) { $('#btn-town').hidden = where === 'town'; const b = $('#btn-town span'); if (b) b.textContent = where === 'city' ? 'Leave' : 'Outside'; } document.body.classList.toggle('plain', state.plain); }
 let areaTimer; export function areaCard(name) { const a = $('#area'); a.textContent = name; a.hidden = false; a.style.animation = 'none'; void a.offsetWidth; a.style.animation = ''; clearTimeout(areaTimer); areaTimer = setTimeout(() => a.hidden = true, 1900); }
 const queue = []; let showing = false;
@@ -147,7 +147,7 @@ const bubble = (who, html, cls = '') => { const d = document.createElement('div'
 const toEnd = () => { const l = $('#log'); if (l) l.scrollTop = l.scrollHeight; };
 function drawLeft() { if ($('#left')) $('#left').textContent = `${allowance()}. ${first(talk.c)} is an AI simulation and can be wrong.`; hudLeft(); }
 function drawChat() {
-  const { c } = talk, old = chatOf(c.id); $('#log').innerHTML = ''; old.forEach(m => bubble(m.role === 'user' ? 'me' : 'npc', m.role === 'user' ? `<p>${esc(m.content)}</p>` : rich(m.content)));
+  const { c } = talk, old = chatOf(c.id); $('#log').innerHTML = ''; old.forEach(m => bubble(m.role === 'user' ? 'me' : 'npc', m.role === 'user' ? `<p>${esc(m.content)}</p>` : rich(m.content) + mark(m.saved)));
   bubble('npc', rich(c.rep.greeting), 'now'); $('#past').hidden = !old.length; speak(true, c.rep.look); setTimeout(() => talk && !talk.ctl && speak(false, c.rep.look), 1800);
   drawChips(); drawLeft(); $('#log').scrollTop = 0;
 }
@@ -166,19 +166,16 @@ async function send(text) {
   const slow = setTimeout(() => { if (here() && !soFar && me.ctl) { out.insertAdjacentHTML('beforeend', `<p class="quiet">${esc(first(c))} is ${ai.warm ? "getting ready. The first answer can take up to half a minute, then it's quicker." : 'still thinking. Hang on a moment.'}</p>`); toEnd(); } }, 5000);
   try {
     const answer = await ask(c, [...log, { role: 'user', content: text }], t => { if (!here()) return; if (!soFar) { game.mentor('talk'); speak(true, c.rep.look); } soFar = t; const l = $('#log'), stick = l.scrollHeight - l.scrollTop - l.clientHeight < 90; out.innerHTML = rich(t); if (stick) toEnd(); }, me.ctl.signal) ?? soFar;
-    if (answer) { log.push({ role: 'user', content: text }, { role: 'assistant', content: answer }); if (log.length > 60) log.splice(0, log.length - 60); save(); if (here()) { out.innerHTML = rich(answer); $('#past').hidden = false; } }
+    if (answer) { log.push({ role: 'user', content: text }, { role: 'assistant', content: answer, ...(isSaved(answer) && { saved: 1 }) }); if (log.length > 60) log.splice(0, log.length - 60); save(); if (here()) { out.innerHTML = rich(answer) + mark(isSaved(answer)); $('#past').hidden = false; } }
     else { out.remove(); asked.remove(); }
   } catch (e) {
-    if (here()) { out.className = 'msg note now'; out.innerHTML = (soFar ? rich(soFar) : '') + (e.code === 'no_ai' ? handbook(c, text) : `<p>${esc(e.message)}</p>`); if (!$('#q').value && !['no_ai', 'care'].includes(e.code)) $('#q').value = text; }
+    if (here()) { out.className = 'msg note now'; out.innerHTML = (soFar ? rich(soFar) : '') + `<p>${esc(e.message)}</p>`; if (!$('#q').value && e.code !== 'care') $('#q').value = text; }
   }
   me.ctl = null; clearTimeout(slow); if (!here()) return;
   game.mentor('idle'); speak(false, c.rep.look); $('#send').innerHTML = ICON.send; $('#send').setAttribute('aria-label', 'Send'); drawChips(); drawLeft(); const l = $('#log'); if (!l.classList.contains('all')) l.scrollTop = 0; else toEnd();
 }
-// Shown only when no AI is connected. Labelled as a lookup, never dressed up as a conversation.
-function handbook(c, q) {
-  const t = topicOf(q), H = { day: c.tuesday, pay: [...c.pay.structure, ...c.pay.facts], balance: [`${c.hours.low}-${c.hours.high} hours. ${c.hours.note}`], study: [...c.majors, ...c.qualifications], skills: [...c.technical, ...c.interpersonal], hiring: c.recruiting, path: c.ladder.map(l => `${l.title} (${l.years}): ${l.does}`), hard: [c.hardest, ...c.cons], ai: [c.ai], firms: c.firms, craft: c.scenarios };
-  return `<p><b>The AI mentors aren't connected on this version of the game</b>, so ${esc(first(c))} can't have a real conversation here.</p><p>Here's what the career handbook says under “${esc(TOPICS[t][0].toLowerCase())}”:</p>${list(H[t])}`;
-}
+// Says plainly which answers were prepared earlier instead of coming from the live AI.
+const mark = saved => saved ? '<small class="ready">Written in advance</small>' : '';
 
 // --- learning panels -------------------------------------------------------
 export function trialPanel(c) {
@@ -234,12 +231,12 @@ function charts(cs) {
 }
 const COUNCIL_Q = ['What does your Tuesday look like?', 'Who should not choose your career?', 'What does pay look like after 10 years?', 'How will AI change your job?'];
 function councilView(cs) {
-  return `<section><p>One question, a separate answer from each mentor. This uses ${cs.length} of your questions.</p><form id="council"><input id="cq" maxlength="400" value="${esc(council.q)}" placeholder="Ask the same thing of ${cs.length} mentors" aria-label="Question for all mentors"><button class="go">Ask all ${cs.length}</button></form><div id="cchips">${COUNCIL_Q.map(q => `<button type="button">${esc(q)}</button>`).join('')}</div><div class="side answers" style="--n:${cs.length}">${cs.map(c => `<article style="--c:${c.color}"><h4>${esc(c.rep.name)}</h4><small>${esc(c.short)}</small><div data-a="${c.id}">${council.out[c.id] ? rich(council.out[c.id]) : `<p class="quiet">Ready when you are.</p>`}</div></article>`).join('')}</div><p class="src">${esc(allowance())}. Mentors are AI simulations and can be wrong.</p></section>`;
+  return `<section><p>One question, a separate answer from each mentor.</p><form id="council"><input id="cq" maxlength="400" value="${esc(council.q)}" placeholder="Ask the same thing of ${cs.length} mentors" aria-label="Question for all mentors"><button class="go">Ask all ${cs.length}</button></form><div id="cchips">${COUNCIL_Q.map(q => `<button type="button">${esc(q)}</button>`).join('')}</div><div class="side answers" style="--n:${cs.length}">${cs.map(c => `<article style="--c:${c.color}"><h4>${esc(c.rep.name)}</h4><small>${esc(c.short)}</small><div data-a="${c.id}">${council.out[c.id] ? rich(council.out[c.id]) + mark(isSaved(council.out[c.id])) : `<p class="quiet">Ready when you are.</p>`}</div></article>`).join('')}</div><p class="src">${esc(allowance())}. Mentors are AI simulations and can be wrong.</p></section>`;
 }
 function bindCouncil(cs) {
   const go = async q => {
     q = q.trim(); if (!q || councilCtl) return; council = { q, out: {} }; councilCtl = new AbortController(); const ctl = councilCtl; $('#cq').value = q; $('#council button').disabled = true; await initAI();
-    await Promise.all(cs.map(async c => { const el = document.querySelector(`[data-a="${c.id}"]`); el.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; try { const a = await ask(c, [{ role: 'user', content: q }], t => el.innerHTML = rich(t), ctl.signal); if (!a) return; council.out[c.id] = a; el.innerHTML = rich(a); } catch (e) { el.innerHTML = `<p class="quiet">${esc(e.code === 'no_ai' ? "The AI mentors aren't connected on this copy of the game. See the README to switch them on." : e.message)}</p>`; } }));
+    await Promise.all(cs.map(async c => { const el = document.querySelector(`[data-a="${c.id}"]`); el.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; try { const a = await ask(c, [{ role: 'user', content: q }], t => el.innerHTML = rich(t), ctl.signal); if (!a) return; council.out[c.id] = a; el.innerHTML = rich(a) + mark(isSaved(a)); } catch (e) { el.innerHTML = `<p class="quiet">${esc(e.message)}</p>`; } }));
     councilCtl = null; if ($('#council')) $('#council button').disabled = false;
   };
   $('#council').onsubmit = e => { e.preventDefault(); go($('#cq').value); }; $('#cchips').onclick = e => { const b = e.target.closest('button'); if (b) go(b.textContent); }; $('#cq').onkeydown = e => e.stopPropagation();
@@ -247,7 +244,7 @@ function bindCouncil(cs) {
 
 // --- help -------------------------------------------------------------------
 export function helpPanel() {
-  panel(`<h2>How to play</h2><dl class="facts"><div><dt>Walk</dt><dd>WASD or the arrow keys, and hold Shift to run. Move the cursor to aim where you face. Click the ground to walk there, or hold the button down to keep following the cursor. On a phone, tap the ground or use the stick.</dd></div><div><dt>Interact</dt><dd>Walk up to a door, person or object and press E. Or just click it.</dd></div><div><dt>Explore</dt><dd>Each building holds one career: a guide to question, three field notes and a decision trial. The Careers Hall has comparisons.</dd></div><div><dt>S&P City</dt><dd>Take the ferry from the pier to walk among 500 made-up companies. Taller means bigger. The arrow on the roof is the last day's price change, and a gold flag means you own shares.</dd></div><div><dt>Money games</dt><dd>Try the lemonade stand, the savings machine and Scam or safe? in town, or open them from the menu. The town also hides a few surprises.</dd></div><div><dt>Shortcuts</dt><dd>M opens the map, Q opens the menu and Esc closes any window.</dd></div><div><dt>The guides</dt><dd>${ai.mode === 'off' ? "Not connected on this copy, so they can't answer yet. See the README." : `AI simulations powered by ${esc(ai.label)}. ${esc(allowance())}.`} They aren't real people, they haven't worked anywhere, and they can make mistakes. Check big decisions with a counsellor or someone in the job.</dd></div><div><dt>Townsfolk</dt><dd>The people strolling outside say fixed lines. They aren't AI.</dd></div><div><dt>Privacy</dt><dd>Your questions go to the AI provider, so leave out your full name, school, address and contact details. Your chats are saved in this browser only. <button class="link" id="wipe">Erase saved chats</button></dd></div></dl><div class="row"><button class="go" data-do="close">Play</button></div>`, { cls: 'card', color: '#3f6df0' });
+  panel(`<h2>How to play</h2><dl class="facts"><div><dt>Walk</dt><dd>WASD or the arrow keys, and hold Shift to run. Move the cursor to aim where you face. Click the ground to walk there, or hold the button down to keep following the cursor. On a phone, tap the ground or use the stick.</dd></div><div><dt>Interact</dt><dd>Walk up to a door, person or object and press E. Or just click it.</dd></div><div><dt>Explore</dt><dd>Each building holds one career: a guide to question, three field notes and a decision trial. The Careers Hall has comparisons.</dd></div><div><dt>S&P City</dt><dd>Take the ferry from the pier to walk among 500 made-up companies. Taller means bigger. The arrow on the roof is the last day's price change, and a gold flag means you own shares.</dd></div><div><dt>Money games</dt><dd>Try the lemonade stand, the savings machine and Scam or safe? in town, or open them from the menu. The town also hides a few surprises.</dd></div><div><dt>Shortcuts</dt><dd>M opens the map, Q opens the menu and Esc closes any window.</dd></div><div><dt>The guides</dt><dd>${ai.mode === 'off' ? 'The live AI is not connected right now, so answers are ones written in advance and marked that way.' : `Live answers come from an AI powered by ${esc(ai.label)}. Common questions, and any asked while the live AI is busy or done for the day, get an answer written in advance and marked that way.`} The guides aren't real people, they haven't worked anywhere, and they can make mistakes. Check big decisions with a counsellor or someone in the job.</dd></div><div><dt>Townsfolk</dt><dd>The people strolling outside say fixed lines. They aren't AI.</dd></div><div><dt>Privacy</dt><dd>Your questions go to the AI provider, so leave out your full name, school, address and contact details. Your chats are saved in this browser only. <button class="link" id="wipe">Erase saved chats</button></dd></div></dl><div class="row"><button class="go" data-do="close">Play</button></div>`, { cls: 'card', color: '#3f6df0' });
   $('#wipe').onclick = e => { if (e.target.dataset.sure) { state.chats = {}; save(); e.target.textContent = 'Saved chats erased'; e.target.disabled = true; } else { e.target.dataset.sure = 1; e.target.textContent = 'Press again to erase all saved chats'; } };
 }
 
